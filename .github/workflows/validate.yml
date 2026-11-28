@@ -65,7 +65,7 @@ jobs:
                       self.external = False
                       self.current = []
 
-          targets = ["school-website.manager.html", "school.html", "school-registration-preview.html"]
+          targets = ["index.html", "school-registration.html", "school-registration-preview.html", "school-website-manager.html", "school-website.manager.html", "school.html", "super-admin-login.html", "super-admin-dashboard.html"]
           failures = []
           checked = 0
 
