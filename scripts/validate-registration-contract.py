@@ -231,3 +231,40 @@ for relation in ("public.schools", "public.institutions"):
     )
 
 
+# Registration, institution and notification allowlists must remain synchronized.
+notification_migration = Path(
+    "supabase/migrations/20261126130000_exact_review_notification_institution.sql"
+).read_text(encoding="utf-8")
+institution_migration = Path(
+    "supabase/migrations/202611260001_preserve_institution_application_details.sql"
+).read_text(encoding="utf-8")
+
+def constraint_types(sql: str, constraint_name: str) -> set[str]:
+    match = re.search(
+        re.escape(constraint_name) + r".*?CHECK\\s*\\(institution_type\\s+IN\\s*\\((.*?)\\)\\s*\\)",
+        sql,
+        re.I | re.S,
+    )
+    assert match, f"Institution type constraint missing: {constraint_name}"
+    return set(re.findall(r"'([^']+)'", match.group(1)))
+
+expected_types = form_types
+assert constraint_types(types, "school_applications_institution_type_check") == expected_types, (
+    "Application institution type allowlist differs from the registration form."
+)
+assert constraint_types(institution_migration, "schools_institution_type_check") == expected_types, (
+    "Approved institution type allowlist differs from the registration form."
+)
+assert constraint_types(notification_migration, "platform_notifications_institution_type_check") == expected_types, (
+    "Notification institution type allowlist differs from the registration form."
+)
+assert "IF NOT FOUND THEN" in notification_migration, (
+    "Notification trigger must fail closed when no matching review audit exists."
+)
+assert "Approved application notification requires an institution ID" in notification_migration, (
+    "Approved notification must require its exact institution association."
+)
+assert "lower(btrim(s.name))" not in notification_migration, (
+    "Notification trigger must not resolve institution IDs by non-unique names."
+)
+print("Institution type compatibility passed: registration, application, institution and notification allowlists match.")
