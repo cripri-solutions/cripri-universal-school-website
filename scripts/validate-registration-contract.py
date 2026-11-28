@@ -143,7 +143,24 @@ assert any(expected_manager_columns.issubset(set(columns.split(","))) for column
 assert "$('profileForm').querySelectorAll('input,select,textarea,button')" in manager, (
     "View-only manager role must disable the added select controls too."
 )
-print("Institution manager contract passed: preserved registration details are loaded, editable and saved.");
+print("Institution manager contract passed: preserved registration details are loaded, editable and saved.")
+
+# Administrator invitations and browser CORS must use the canonical production origin.
+for edge_path in (
+    "supabase/functions/school-admin-management/index.ts",
+    "supabase/functions/super-admin-administrators/index.ts",
+):
+    edge_source = Path(edge_path).read_text(encoding="utf-8")
+    assert '"Access-Control-Allow-Origin": "https://criprisolutions.co.ke"' in edge_source, (
+        f"Canonical CORS origin missing from {edge_path}."
+    )
+    assert "https://criprisolutions.co.ke/school-website-manager.html" in edge_source, (
+        f"Canonical manager invitation redirect missing from {edge_path}."
+    )
+    assert "cripri-solutions.github.io" not in edge_source, (
+        f"Legacy GitHub Pages origin remains in {edge_path}."
+    )
+;
 
 # Public institution website must read the preserved fields and display category and region safely.
 public_page = Path("school.html").read_text(encoding="utf-8")
