@@ -277,7 +277,7 @@ form.addEventListener('submit', async function(event) {
   const application = {
     school_name: schoolName,
     institution_type: institutionKind,
-    school_category: selectedCategory || null,
+    school_category: document.getElementById('school_category').value || null,
     other_institution_type: institutionKind === 'other' ? otherInstitutionType.value.trim() : null,
     country: document.getElementById('country').value.trim(),
     region: document.getElementById('region').value.trim(),
