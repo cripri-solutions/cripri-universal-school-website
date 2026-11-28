@@ -88,7 +88,7 @@ export default {
 
     const destination = new URL(PAGES_BASE + assetPath, PAGES_ORIGIN);
 
-    // Ensure the resolved URL remains within the intended GitHub Pages project.
+    // Ensure the resolved URL remains within the intended Cloudflare Pages project.
     if (
       destination.origin !== PAGES_ORIGIN ||
       !destination.pathname.startsWith(PAGES_BASE)
@@ -130,7 +130,7 @@ export default {
     });
 
     // Cache successful public responses at Cloudflare's edge so repeat visits
-    // do not need to reach GitHub Pages on every request. The school page is
+    // do not need to reach Cloudflare Pages on every request. The school page is
     // cached briefly; static assets can be cached longer. The slug remains in
     // the school.html query string, keeping institution page variants separate.
     const isInstitutionPage = assetPath === "school.html";
