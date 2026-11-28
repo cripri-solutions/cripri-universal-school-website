@@ -99,3 +99,17 @@ There is no automatic rollback approval in this review. Do not drop newly added 
 **Status: HOLD — safe for continued branch review only.**
 
 This review is documentation and static analysis, not a migration execution approval. Production database, PR merge, Worker routes, and production deployment remain untouched.
+
+## 8. Live approval-function forensic recheck — 28 November 2026
+
+A fresh read-only inspection of the live project confirms the critical ordering and association gap described in this release review:
+
+1. Live `public.review_school_application(uuid,text,text)` inserts an approved institution using only `name`, `slug`, `status`, and `institution_type`. It does not transfer the submitted category, Other description, region, contact person, contact role, address, country, phone, or email into `public.schools`.
+2. The live function updates `school_applications.status` before inserting its `application_review_audit` row.
+3. The live `trg_school_review_notification` trigger is `AFTER UPDATE OF status`. Its current function resolves the institution by case-insensitive name plus institution type and selects the newest matching row. This is not an exact application-to-institution association and can misassociate duplicate institution names.
+4. Because the trigger executes synchronously during the status update, the audit row inserted afterward is not available to that trigger invocation.
+5. The live `institutions` view does not currently expose `school_category`, `other_institution_type`, `region`, `contact_person`, or `contact_role`. The live `school_applications` table is also missing `other_institution_type`.
+
+The branch's `202611260001_preserve_institution_application_details.sql` proposes adding the institution fields, extending the view, copying every submitted detail during approval, and inserting the audit association before the application status update. Its paired `20261126130000_exact_review_notification_institution.sql` changes the trigger to resolve the exact institution through the audit row. The pair must be reviewed and released together after migration-source reconciliation, backup/restore validation, and non-production end-to-end testing.
+
+**No production SQL was applied during this recheck.** The live function, trigger, view, and table remain unchanged. Production approval, notification, registration, and public-profile release remains blocked until the paired migration rollout is safely planned and verified.
