@@ -139,29 +139,29 @@ required minlength="2" maxlength="180">
 
 <div class="field">
 <label for="country">Country *</label>
-<input id="country" name="country" value="Kenya" required>
+<input id="country" name="country" value="Kenya" required minlength="2" maxlength="100">
 </div>
 
 <div class="field">
 <label for="region">County / Region *</label>
-<input id="region" name="region" required>
+<input id="region" name="region" required maxlength="120">
 </div>
 
 <div class="field">
 <label for="contact_email">Official Institution Email *</label>
 <input id="contact_email" name="contact_email"
-type="email" required>
+type="email" required maxlength="254">
 </div>
 
 <div class="field">
 <label for="contact_phone">Telephone</label>
-<input id="contact_phone" name="contact_phone" type="tel">
+<input id="contact_phone" name="contact_phone" type="tel" maxlength="40">
 </div>
 
 <div class="field full">
 <label for="physical_address">Physical Address</label>
 <textarea id="physical_address"
-name="physical_address"></textarea>
+name="physical_address" maxlength="500"></textarea>
 </div>
 
 <div class="field">
