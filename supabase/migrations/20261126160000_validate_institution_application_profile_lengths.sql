@@ -3,9 +3,9 @@
 -- later INSERT failure in public.schools.
 ALTER TABLE public.school_applications
   ADD CONSTRAINT school_applications_country_length_check
-    CHECK (country IS NULL OR char_length(btrim(country)) BETWEEN 2 AND 100) NOT VALID,
+    CHECK (country IS NULL OR (char_length(country) BETWEEN 2 AND 100 AND char_length(btrim(country)) >= 2)) NOT VALID,
   ADD CONSTRAINT school_applications_contact_email_length_check
-    CHECK (char_length(btrim(contact_email)) BETWEEN 3 AND 254) NOT VALID,
+    CHECK (char_length(contact_email) BETWEEN 3 AND 254 AND char_length(btrim(contact_email)) >= 3) NOT VALID,
   ADD CONSTRAINT school_applications_contact_phone_length_check
     CHECK (contact_phone IS NULL OR char_length(contact_phone) <= 40) NOT VALID,
   ADD CONSTRAINT school_applications_physical_address_length_check
