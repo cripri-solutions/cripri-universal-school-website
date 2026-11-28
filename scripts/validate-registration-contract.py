@@ -160,7 +160,6 @@ for edge_path in (
     assert "cripri-solutions.github.io" not in edge_source, (
         f"Legacy GitHub Pages origin remains in {edge_path}."
     )
-;
 
 # Public institution website must read the preserved fields and display category and region safely.
 public_page = Path("school.html").read_text(encoding="utf-8")
