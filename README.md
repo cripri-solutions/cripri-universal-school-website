@@ -5,12 +5,12 @@ A multi-tenant website platform maintained by CRIPRI Technologies. The shared pl
 ## Application components
 
 - `index.html` — CRIPRI public platform landing page.
-- `school-website.manager.html` — authenticated institution manager for institution profiles and website content.
-- `school.html` — public institution website rendered from the institution slug.
+- `school-website-manager.html` — canonical authenticated institution manager route. `school-website.manager.html` is retained as the detailed universal-manager implementation during compatibility verification.
+- `school.html` — public institution website rendered from the institution slug, including institution category and Other-type details.
 - `cloudflare-school-router.js` — Cloudflare Worker router for institution subdomains under `*.criprisolutions.co.ke`; serves the dynamic institution page and forwards static assets to GitHub Pages.
 - `wrangler.jsonc` — Worker configuration, including preview configuration.
 - `supabase/migrations/` — versioned SQL migrations. Apply them in order after reviewing the target database; committing a migration does not execute it against Supabase. The institution application fields and allowed-type/category constraints are in migrations `202611250003` through `202611250005`. Migration `202611250005` adds the independent Other institution description and updates the type allowlist to include hospitals.
-- `school-registration-preview.html` — public institution application form. It submits applications to `school_applications` using the Supabase publishable key and relies on database grants and row-level security.
+- `school-registration.html` — canonical institution application form. `school-registration-preview.html` is retained as the contract-test fixture. Both use the Supabase publishable key and pending-only RLS policy.
 - `portal-preview.html` and `registration-review-preview.html` — legacy illustrative preview pages; they are not the authenticated production manager or reviewer console.
 
 ## Institution model
@@ -34,7 +34,7 @@ Actual access is enforced by Supabase grants, row-level security policies, and t
 
 ## Public institution websites
 
-The public website resolves an institution by its approved slug and displays public profile details and published content. The Cloudflare Worker routes institution subdomains to the shared public website engine and forwards static assets to the GitHub Pages project.
+The public website resolves an institution by its approved slug and displays public profile details and published content. The Cloudflare Worker routes institution subdomains to the shared public website engine and forwards static assets to the Cloudflare Pages project hostname.
 
 Illustrative facility artwork and sample copy must not be represented as verified photographs or facilities of a real institution. Replace them with institution-approved information and media before a client launch.
 
