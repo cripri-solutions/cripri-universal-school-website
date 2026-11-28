@@ -268,3 +268,49 @@ assert "lower(btrim(s.name))" not in notification_migration, (
     "Notification trigger must not resolve institution IDs by non-unique names."
 )
 print("Institution type compatibility passed: registration, application, institution and notification allowlists match.")
+
+
+# Applicant field limits must not exceed destination institution constraints.
+profile_limits = Path(
+    "supabase/migrations/20261126160000_validate_institution_application_profile_lengths.sql"
+).read_text(encoding="utf-8")
+for constraint_name in (
+    "school_applications_country_length_check",
+    "school_applications_contact_email_length_check",
+    "school_applications_contact_phone_length_check",
+    "school_applications_physical_address_length_check",
+    "school_applications_region_length_check",
+    "school_applications_contact_role_length_check",
+):
+    assert constraint_name in profile_limits, f"Application validation constraint missing: {constraint_name}"
+for field, maximum in (
+    ("country", "100"),
+    ("contact_email", "254"),
+    ("contact_phone", "40"),
+    ("physical_address", "500"),
+    ("region", "120"),
+    ("contact_role", "120"),
+):
+    assert re.search(
+        rf"{field}.*?{maximum}",
+        profile_limits,
+        re.I | re.S,
+    ), f"Application field limit missing or incorrect: {field}"
+for form_path in ("school-registration.html", "school-registration-preview.html"):
+    form_source = Path(form_path).read_text(encoding="utf-8")
+    for field, maximum in (
+        ("country", "100"),
+        ("contact_email", "254"),
+        ("contact_phone", "40"),
+        ("physical_address", "500"),
+        ("region", "120"),
+    ):
+        field_tag = re.search(
+            rf"<(?:input|textarea)[^>]*(?:id|name)=\"{field}\"[^>]*>",
+            form_source,
+            re.I,
+        )
+        assert field_tag and f'maxlength="{maximum}"' in field_tag.group(0), (
+            f"{form_path} must cap {field} at {maximum} characters."
+        )
+print("Approval profile length contract passed: public form limits align with application database constraints.")
