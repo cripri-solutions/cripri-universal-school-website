@@ -214,7 +214,7 @@ The deployed Supabase functions have **not** been updated. The Auth redirect all
 
 ### Live registration and approval dependency
 
-The live database still lacks `school_applications.other_institution_type` and the five additional institution profile columns on the `institutions` view. The canonical registration and public profile code now expects the proposed migration contract. This branch is not safe to publish to production until the matching migrations, grants, view changes, approval RPC, and notification trigger are applied and verified as a controlled release.
+The live database still lacks `school_applications.other_institution_type` and the five additional institution profile columns on the `institutions` view. The canonical registration form requires the new application column and must not be published until its migration and INSERT grant are applied. The public website now reads its base profile fields first and loads the additional category/Other/region fields as an optional extension; it tolerates only missing-column/schema-cache errors so the current live view can still render, while permission and network errors remain fatal. The paired approval/view/notification migrations are still required to preserve and expose those fields after approval.
 
 ### Automated validation
 
