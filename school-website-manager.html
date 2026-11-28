@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CRIPRI | School Website Manager</title>
+<title>CRIPRI | Institution Website Manager</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 
@@ -248,7 +248,7 @@ footer {
 
 <header>
   <div>
-    <div class="brand">CRIPRI <span>School Website Manager</span></div>
+    <div class="brand">CRIPRI <span>Institution Website Manager</span></div>
     <small id="schoolHeading">Secure School Management Portal</small>
   </div>
 
@@ -261,8 +261,8 @@ footer {
 <!-- LOGIN -->
 <section id="loginSection" class="section active">
   <div class="panel" style="max-width:440px;margin:55px auto;">
-    <h1>School Manager Login</h1>
-    <p class="muted">Sign in using your registered school manager account.</p>
+    <h1>Institution Manager Login</h1>
+    <p class="muted">Sign in using your registered institution manager account.</p>
 
     <form id="loginForm">
       <label>Email Address</label>
@@ -284,10 +284,10 @@ footer {
 <div id="workspace" class="layout hidden">
 
   <aside class="sidebar">
-    <h4>SCHOOL WEBSITE</h4>
+    <h4>INSTITUTION WEBSITE</h4>
 
     <button class="nav active" data-page="dashboard">Dashboard</button>
-    <button class="nav" data-page="profile">School Profile</button>
+    <button class="nav" data-page="profile">Institution Profile</button>
     <button class="nav" data-page="content">All Content</button>
     <button class="nav" data-page="announcements">Announcements</button>
     <button class="nav" data-page="events">Events</button>
@@ -300,7 +300,7 @@ footer {
 
     <!-- DASHBOARD -->
     <section id="dashboard" class="section active">
-      <h1>School Website Dashboard</h1>
+      <h1>Institution Website Dashboard</h1>
 
       <div class="panel">
         <h2 id="schoolNameDisplay">School</h2>
@@ -352,7 +352,7 @@ footer {
 
     <!-- SCHOOL PROFILE -->
     <section id="profile" class="section">
-      <h1>School Profile Management</h1>
+      <h1>Institution Profile Management</h1>
       <p class="muted">
         Update the information displayed on your school's public website.
       </p>
@@ -416,7 +416,7 @@ footer {
 
           <div class="actions">
             <button class="primary" id="saveProfileButton" type="submit">
-              Save School Profile
+              Save Institution Profile
             </button>
           </div>
 
@@ -666,7 +666,7 @@ footer {
 </div>
 
 <footer>
-  CRIPRI TECHNOLOGIES © 2026 | Universal School Website Platform
+  CRIPRI TECHNOLOGIES © 2026 | Universal Institution Website Platform
 </footer>
 
 <script type="module">
@@ -828,7 +828,7 @@ async function initialiseWorkspace() {
     await supabase.auth.signOut();
 
     throw new Error(
-      'No school manager membership is assigned to this account. Contact CRIPRI.'
+      'No institution manager membership is assigned to this account. Contact CRIPRI.'
     );
 
   }
@@ -876,7 +876,7 @@ async function initialiseWorkspace() {
       .forEach(control => control.disabled = true);
 
     $('profileMessage').textContent =
-      'View-only: contact your School Admin to change profile details.';
+      'View-only: contact your Institution Administrator to change profile details.';
   }
 
   $('loginSection').classList.add('hidden');
@@ -966,7 +966,7 @@ $('profileForm').addEventListener('submit',async event => {
   event.preventDefault();
 
   if(currentRole !== 'school_admin') {
-    message('profileMessage','Only the School Admin can update the school profile.');
+    message('profileMessage','Only the Institution Administrator can update the institution profile.');
     return;
   }
 
@@ -975,7 +975,7 @@ $('profileForm').addEventListener('submit',async event => {
   button.disabled = true;
   button.textContent = 'Saving profile...';
 
-  message('profileMessage','Saving school profile...');
+  message('profileMessage','Saving institution profile...');
 
   try {
 
@@ -1014,7 +1014,7 @@ $('profileForm').addEventListener('submit',async event => {
     if(error) throw error;
 
     if(!data) {
-      throw new Error('No profile was returned. Check School Admin permissions.');
+      throw new Error('No profile was returned. Check Institution Administrator permissions.');
     }
 
     currentSchool = data;
@@ -1023,7 +1023,7 @@ $('profileForm').addEventListener('submit',async event => {
 
     populateSchoolProfile();
 
-    message('profileMessage','School profile saved successfully.');
+    message('profileMessage','Institution profile saved successfully.');
 
   } catch(error) {
 
@@ -1032,7 +1032,7 @@ $('profileForm').addEventListener('submit',async event => {
   } finally {
 
     button.disabled = false;
-    button.textContent = 'Save School Profile';
+    button.textContent = 'Save Institution Profile';
 
   }
 
@@ -1044,7 +1044,7 @@ $('profileForm').addEventListener('submit',async event => {
 
 async function loadContent() {
 
-  message('contentMessage','Loading school content...');
+  message('contentMessage','Loading institution content...');
 
   const {data,error} = await supabase
     .from('school_content_items')
@@ -1072,7 +1072,7 @@ async function loadContent() {
 
   message(
     'contentMessage',
-    contentRecords.length + ' school content record(s) loaded.'
+    contentRecords.length + ' institution content record(s) loaded.'
   );
 
 }
@@ -1609,11 +1609,11 @@ async function archiveContent(id) {
 
 async function deleteContent(record) {
   if(currentRole !== 'school_admin') {
-    alert('Only the School Admin can move content to the Recovery Bin.');
+    alert('Only the Institution Administrator can move content to the Recovery Bin.');
     return;
   }
   if(!record || !record.id || !currentSchool) {
-    alert('Unable to identify this school content record.');
+    alert('Unable to identify this institution content record.');
     return;
   }
   const label = record.title || 'this content';
@@ -1679,7 +1679,7 @@ function renderRecoveryBin() {
 
 async function restoreContent(record) {
   if(currentRole !== 'school_admin' || !record || !record.id || !currentSchool) {
-    alert('School administrator access is required.');
+    alert('Institution administrator access is required.');
     return;
   }
   if(!confirm('Restore "' + (record.title || 'this content') + '" as a draft?')) return;
@@ -1703,7 +1703,7 @@ async function restoreContent(record) {
 
 async function permanentlyDeleteContent(record) {
   if(currentRole !== 'school_admin' || !record || !record.id || !currentSchool) {
-    alert('School administrator access is required.');
+    alert('Institution administrator access is required.');
     return;
   }
   const label = record.title || 'this content';
