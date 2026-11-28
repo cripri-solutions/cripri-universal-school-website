@@ -241,7 +241,7 @@ institution_migration = Path(
 
 def constraint_types(sql: str, constraint_name: str) -> set[str]:
     match = re.search(
-        re.escape(constraint_name) + r".*?CHECK\\s*\\(institution_type\\s+IN\\s*\\((.*?)\\)\\s*\\)",
+        re.escape(constraint_name) + r".*?CHECK\s*\(institution_type\s+IN\s*\((.*?)\)\s*\)",
         sql,
         re.I | re.S,
     )
