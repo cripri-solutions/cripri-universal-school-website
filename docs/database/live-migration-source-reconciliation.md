@@ -119,3 +119,50 @@ A fresh read-only check on 2026-11-28 found **22 applied live migration records*
 The source reconciliation gate therefore remains open. No migration was applied, and no ledger row was edited. The three live 26 November migration sources previously identified as missing remain unrecovered in this repository's current migration directory.
 
 The branch now includes proposed follow-up sources for Other Institution details, institution category levels, preserved approval details, exact application-to-institution notification association, and facilities/services content. These are proposed feature migrations, not evidence that those changes are live. Keep them separate from the historical applied ledger and do not replay them to manufacture history.
+
+## 9. Expanded recheck — 28 November 2026
+
+The live Supabase migration list was queried again directly. The current **22 applied ledger records** are:
+
+| Version | Live migration name |
+|---|---|
+| 20261118092908 | allow_active_platform_reviewers_to_view_all_schools |
+| 20261118150208 | add_domain_quotation_tracking |
+| 20261119065553 | school_website_content_and_media |
+| 20261119065603 | school_website_manager_access_grants |
+| 20261119123610 | add_school_public_profile_fields |
+| 20261122063221 | create_super_admin_payment_register |
+| 20261122081508 | grant_platform_payment_register_access |
+| 20261122112030 | enforce_confirmed_subscription_payment_before_activation |
+| 20261122112330 | require_full_plan_amount_for_selected_activation_payment |
+| 20261122113531 | add_authorized_30_day_demo_trial_activation |
+| 20261122114504 | add_verified_subscription_renewal |
+| 20261122114519 | prevent_demo_trial_from_being_renewed_as_paid_subscription |
+| 20261122115015 | restrict_free_demo_trial_to_telwa_girls |
+| 20261123051503 | enforce_public_school_website_subscription_access |
+| 20261123080237 | school_approval_notifications |
+| 20261123090236 | school_admin_management_audit |
+| 20261123134619 | grant_school_profile_column_updates |
+| 20261125145704 | extend_institution_types_for_universal_registration |
+| 20261126081455 | align_institution_notifications_and_secure_subscription_rpc |
+| 20261126081643 | revoke_direct_execution_of_subscription_trigger_functions |
+| 20261126081812 | add_public_institution_profile_view |
+| 20261126204617 | grant_public_union_application_submission |
+
+### Repository search result
+
+The current feature branch contains 10 SQL files; `main` contains one; the other eight active branches inspected contain either the initial schema or earlier feature migrations. None of the 22 exact live version/name filenames appears in the migration directories of the 10 active repository branches.
+
+For each of the 22 exact expected migration paths, the GitHub default-branch file-history endpoint returned zero commits. The three previously missing entries were also searched by exact version and migration name in commit search, with no matches. This does not inspect private archives, deleted refs that GitHub no longer exposes, local workstations, or external deployment artifacts; those remain possible trusted recovery sources.
+
+### Current conclusion
+
+- Live ledger: **22 applied records**.
+- Current feature-branch SQL files: **10**.
+- Exact live migration filename matches across active branch migration directories: **0**.
+- Supabase development branches: **0**.
+- Original SQL sources recovered during this recheck: **0**.
+
+The project itself remains `ACTIVE_HEALTHY` on PostgreSQL `17.11.0.011`. The mismatch is a source-control/reproducibility issue, not evidence that the live database is currently unhealthy.
+
+Do not fabricate the 22 historical files from current catalog definitions. A current-state schema snapshot may be prepared as a separate artifact, with its own capture timestamp and explicit "snapshot, not historical migration source" label. Keep all live ledger records unchanged.
