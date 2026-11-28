@@ -111,3 +111,11 @@ A further read-only GitHub commit search was run within `cripri-solutions/cripri
 This result narrows the recovery path but is not proof that the SQL never existed: GitHub commit search may not index every branch, deleted ref, private archive, external deployment artifact, or workstation copy. The original SQL remains unrecovered. Do not generate substitute historical files or alter the live migration ledger.
 
 **Current decision:** keep all proposed feature migrations unapplied. Continue seeking the original migration sources and a full restorable backup. If sources cannot be recovered, any current-state reconciliation snapshot must be separately labelled and reviewed as a snapshot, not represented as historical migration source.
+
+## 8. Current-state recheck — 28 November 2026
+
+A fresh read-only check on 2026-11-28 found **22 applied live migration records**, adding `20261126204617 grant_public_union_application_submission` to the 21-entry snapshot above. The feature branch now contains **10 SQL files** in `supabase/migrations/`. None of those 10 filenames has an exact version match with the current 22 live ledger entries. The 21-entry table above is retained as the original 26 November observation, not a current complete ledger.
+
+The source reconciliation gate therefore remains open. No migration was applied, and no ledger row was edited. The three live 26 November migration sources previously identified as missing remain unrecovered in this repository's current migration directory.
+
+The branch now includes proposed follow-up sources for Other Institution details, institution category levels, preserved approval details, exact application-to-institution notification association, and facilities/services content. These are proposed feature migrations, not evidence that those changes are live. Keep them separate from the historical applied ledger and do not replay them to manufacture history.
