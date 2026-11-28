@@ -2,6 +2,23 @@
 -- review transaction. The audit row must be inserted before the application
 -- status UPDATE because its AFTER UPDATE trigger runs synchronously.
 
+-- Keep notification institution types aligned with public registration and
+-- approved institution records. The trigger below writes institution_type into
+-- this table; a narrower CHECK would abort the approval transaction.
+ALTER TABLE public.platform_notifications
+  DROP CONSTRAINT IF EXISTS platform_notifications_institution_type_check;
+
+ALTER TABLE public.platform_notifications
+  ADD CONSTRAINT platform_notifications_institution_type_check
+  CHECK (institution_type IN (
+    'school', 'college', 'university', 'tvet', 'training_centre',
+    'hospital', 'church', 'mosque', 'ngo', 'company', 'association',
+    'cooperative', 'government', 'union', 'other'
+  )) NOT VALID;
+
+ALTER TABLE public.platform_notifications
+  VALIDATE CONSTRAINT platform_notifications_institution_type_check;
+
 CREATE OR REPLACE FUNCTION public.create_school_review_notification()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -25,6 +42,14 @@ BEGIN
       AND ara.decision = NEW.status
     ORDER BY ara.created_at DESC, ara.id DESC
     LIMIT 1;
+
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Review notification requires a matching application audit record';
+    END IF;
+
+    IF NEW.status = 'approved' AND v_school_id IS NULL THEN
+      RAISE EXCEPTION 'Approved application notification requires an institution ID in the review audit';
+    END IF;
 
     v_institution_label := CASE NEW.institution_type
       WHEN 'school' THEN 'school'
