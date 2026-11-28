@@ -26,8 +26,8 @@ test("routes an institution root to the shared website with its slug", async () 
   const captured = getCaptured();
   const target = new URL(captured.request.url);
 
-  assert.equal(target.origin, "https://cripri-solutions.github.io");
-  assert.equal(target.pathname, "/cripri-universal-school-website/school.html");
+  assert.equal(target.origin, "https://cripri-universal-school-website.pages.dev");
+  assert.equal(target.pathname, "/school.html");
   assert.equal(target.searchParams.get("slug"), "green-valley");
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("X-CRIPRI-Institution-Slug"), "green-valley");
@@ -45,7 +45,7 @@ test("forwards static asset paths and safe query parameters", async () => {
   const captured = getCaptured();
   const target = new URL(captured.request.url);
 
-  assert.equal(target.pathname, "/cripri-universal-school-website/assets/site.css");
+  assert.equal(target.pathname, "/assets/site.css");
   assert.equal(target.searchParams.get("v"), "4");
   assert.equal(captured.request.headers.get("accept"), "text/css");
   assert.equal(captured.request.headers.has("cookie"), false);
