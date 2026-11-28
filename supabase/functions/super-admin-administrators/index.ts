@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://cripri-solutions.github.io",
+  "Access-Control-Allow-Origin": "https://criprisolutions.co.ke",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
       let invitationSent = false;
 
       if (!userId) {
-        const redirectTo = "https://cripri-solutions.github.io/cripri-universal-school-website/school-website.manager.html";
+        const redirectTo = "https://criprisolutions.co.ke/school-website-manager.html";
         const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
           redirectTo,
           data: { invited_for_school: schoolId, invited_role: "school_admin" },
