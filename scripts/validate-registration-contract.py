@@ -166,8 +166,16 @@ public_page = Path("school.html").read_text(encoding="utf-8")
 public_query = re.search(r'from\("institutions"\)\.select\("([^"]+)"\)', public_page)
 assert public_query, "Public institution profile query is missing."
 public_columns = set(public_query.group(1).split(","))
-assert {"school_category", "other_institution_type", "region"}.issubset(public_columns), (
-    "Public institution profile query must load category, Other description and region."
+assert {"institution_id", "name", "slug", "status", "institution_type"}.issubset(public_columns), (
+    "Base public institution profile query must remain compatible with the current live view."
+)
+optional_profile_query = re.search(
+    r'from\("institutions"\)\.select\("school_category,other_institution_type,region"\)',
+    public_page,
+)
+assert optional_profile_query, "Optional institution category, Other description and region query is missing."
+assert "missingOptionalColumn" in public_page and "Object.assign(school,profileDetails)" in public_page, (
+    "Optional profile fields must not break public rendering before their migration is installed."
 )
 assert 'text("contactCategory",category)' in public_page, "Public institution category is not rendered."
 assert 'school.institution_type==="other"?school.other_institution_type:null' in public_page, (
