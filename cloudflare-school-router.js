@@ -5,11 +5,11 @@
  *   *.criprisolutions.co.ke/*
  *
  * Institution subdomain roots serve the dynamic website engine.
- * Static assets are forwarded to the matching GitHub Pages paths.
+ * Static assets are forwarded to the matching Cloudflare Pages project paths.
  */
 
-const PAGES_ORIGIN = "https://cripri-solutions.github.io";
-const PAGES_BASE = "/cripri-universal-school-website/";
+const PAGES_ORIGIN = "https://cripri-universal-school-website.pages.dev";
+const PAGES_BASE = "/";
 
 function getInstitutionSlug(hostname) {
   const suffix = ".criprisolutions.co.ke";
@@ -107,7 +107,7 @@ export default {
 
     // Forward only headers needed for public asset negotiation.
     // Cookies, authorization credentials, API keys, and client IP headers
-    // are deliberately not sent to the public GitHub Pages origin.
+    // are deliberately not sent to the public Cloudflare Pages origin.
     const safeHeaders = new Headers();
 
     for (const name of [
