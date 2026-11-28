@@ -176,3 +176,50 @@ The current preview environment has not been used to submit real institution app
 7. Separately test the Worker using an authorized preview hostname; production wildcard DNS/route remains unverified.
 
 **No production deployment, DNS change, database migration, or live data mutation was performed.**
+
+## Current-state recheck — 28 November 2026
+
+A new read-only review was performed after canonical route consolidation.
+
+### Canonical frontend routes
+
+The feature branch now includes the canonical routes:
+- `index.html`
+- `school-registration.html`
+- `school-website-manager.html`
+- `super-admin-login.html`
+- `super-admin-dashboard.html`
+
+The older universal manager file and registration preview remain in the branch as compatibility/test artifacts. The homepage points visitors to the canonical registration and manager routes.
+
+### Cloudflare Worker source correction
+
+The hardened Worker in the feature branch now targets the project's default Cloudflare Pages hostname `https://cripri-universal-school-website.pages.dev` at the root path. The matching routing tests were updated and pass. This is a source-level correction only: the production Worker was not deployed, and the wildcard DNS record, route attachment, TLS, and live response headers remain unverified.
+
+### Live Edge Function versions and invitation redirects
+
+A fresh Supabase read-only inventory reports:
+- `school-admin-management`: active version 3
+- `super-admin-administrators`: active version 4
+- `send-school-notification`: active version 5
+
+The two live administrator invitation functions currently redirect to the legacy path:
+`https://criprisolutions.co.ke/cripri-universal-school-website/school-website.manager.html`.
+
+The feature branch now changes both administrator Edge Function sources to:
+- CORS origin: `https://criprisolutions.co.ke`
+- Invitation redirect: `https://criprisolutions.co.ke/school-website-manager.html`
+
+The deployed Supabase functions have **not** been updated. The Auth redirect allowlist has not been inspected and must be checked before any redeployment. Keep the existing JWT and active-reviewer checks; do not deploy these changes until the redirect allowlist and invitation flow are tested.
+
+### Live registration and approval dependency
+
+The live database still lacks `school_applications.other_institution_type` and the five additional institution profile columns on the `institutions` view. The canonical registration and public profile code now expects the proposed migration contract. This branch is not safe to publish to production until the matching migrations, grants, view changes, approval RPC, and notification trigger are applied and verified as a controlled release.
+
+### Automated validation
+
+GitHub Actions passed on the canonical-route and invitation-source commits before the documentation-only audit addendum. The checks include Worker syntax, eight Worker routing/security tests, notification idempotency tests, registration/approval source contracts, and inline JavaScript syntax. The current follow-up run for the latest validator fix is tracked separately; do not mark the final branch head green until that run completes.
+
+### Explicit non-actions
+
+No Supabase migration was applied. No Edge Function was redeployed. No Worker or DNS configuration was changed. No PR was merged and no production website deployment was performed.
