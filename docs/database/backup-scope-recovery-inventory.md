@@ -60,7 +60,7 @@ Schema table counts reported by the database inventory: `auth=27`, `public=20`, 
 A database-only dump is not a complete platform backup. The recovery package must account for each of these layers:
 
 1. **Application database:** user-created schemas, tables, data, sequences, constraints, indexes, views, materialized views, functions, triggers, RLS policies, grants, and publication/configuration objects where applicable.
-2. **Migration history and source:** all live migration versions and the exact corresponding SQL source files. The live project currently reports 21 migration records. Three live migration names were previously found without matching source files in the feature branch; these must be reconciled from trusted source before claiming a reproducible rebuild.
+2. **Migration history and source:** all live migration versions and the exact corresponding SQL source files. The live project currently reports 22 migration records as of 2026-11-28. A complete exact-version/name comparison across all 10 active GitHub branches found no corresponding original migration filenames in any branch migration directory. The 22-record ledger and the exact search results are documented separately; the original SQL remains unrecovered.
 3. **Authentication:** Auth users and identities, relevant Auth configuration, templates, providers, hooks, and settings. A database dump alone may not reproduce dashboard-managed Auth configuration. Password hashes and token tables are sensitive and must never be committed to Git.
 4. **Storage metadata and binary objects:** bucket configuration, object metadata, and the actual file bytes. A Postgres dump of Storage metadata does not back up the 9 stored object files.
 5. **Edge Functions:** exact source for all 3 deployed functions, dependency/import-map files, deployment settings, and JWT verification settings. Function source is present in the repository according to the earlier source recovery; verify against live versions before any restore.
@@ -81,9 +81,9 @@ A database-only dump is not a complete platform backup. The recovery package mus
 
 ## 4. No-cost recovery route to investigate
 
-The normal self-managed route is a client-side export using the Supabase CLI and database connection, followed by a separate export of Storage object bytes and a secure record of non-secret platform configuration. CLI v3 changed defaults: database commands target the local stack by default, and hosted operations require explicit remote targeting and confirmation. Do not copy old CLI commands into a runbook without checking the installed CLI version and its current `--help`.
+The current official Supabase route for a manual logical backup is a client-side export using the Supabase CLI and the database connection string. The documented logical backup separates role definitions, schema, and data; run these commands only on a trusted computer with sufficient storage, after confirming the installed CLI version and its current `--help` output. Use the connection string through an environment variable or secure prompt; never paste a database password into chat or commit it to Git. Supabase CLI v3 changed database command defaults, so do not copy older commands without checking the current CLI documentation. The Free plan does not include downloadable automated backups; Supabase recommends regular CLI exports. Plan entitlement for this project has not been verified in the connected project metadata, so check the dashboard billing page rather than assuming a tier.
 
-For this project owner’s current Windows 8-only environment, a compatible, supported local CLI/Docker workflow has not been established. The connected Supabase tools expose project inspection, SQL, migrations, and Edge Function operations, but no database dump, Auth export, Storage binary export, or project-secret export action was available in the tool inventory at assessment time.
+For this project owner’s previously reported Windows 8.1 / Linux Mint live-USB environment, a compatible, supported local CLI/Docker workflow has not yet been established. The connected Supabase tools expose project inspection, SQL, migrations, and Edge Function operations, but no database dump, Auth export, Storage binary export, or project-secret export action is available in the current tool inventory. Do not attempt the export on a low-memory live session until the CLI/Docker compatibility and available disk space are confirmed.
 
 Do not:
 - create a paid Supabase branch or project as a substitute for a backup;
@@ -104,3 +104,27 @@ Live migrations, notification-function deployment, PR merge, and production depl
 ## 6. Next safe action
 
 Continue with a source-control and configuration completeness audit: compare all live migration versions, deployed Edge Function versions, extension inventory, and Cloudflare configuration against the feature branch. This remains read-only and does not require Windows software installation, paid services, or production changes.
+
+## 7. Current manual backup procedure (documentation only)
+
+Supabase's current documentation recommends a CLI logical export for Free-plan projects. The official sequence is to export roles, schema, and data separately:
+
+```bash
+supabase db dump --remote="$DB_URL" -f roles.sql --role-only
+supabase db dump --remote="$DB_URL" -f schema.sql
+supabase db dump --remote="$DB_URL" -f data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"
+```
+
+This is a documented procedure, **not a claim that these commands have been run**. Before execution:
+1. Confirm the Supabase plan and database connection method in the dashboard.
+2. Confirm the installed CLI version and current `supabase db dump --help`; hosted-targeting syntax changed in CLI v3.
+3. Use a trusted computer with sufficient free disk space and a supported CLI runtime.
+4. Keep the database URL/password in a protected local environment variable or password manager. Do not paste it into chat, GitHub, scripts committed to the repository, or screenshots.
+5. Store the resulting files encrypted and outside this public repository.
+6. Separately download all Storage object bytes and record bucket configuration; database dumps include Storage metadata but not the file bytes.
+7. Preserve the migration ledger as a separate schema/data export for `supabase_migrations` if preparing a restorable clone. Do not edit the live ledger to match source files.
+8. Verify checksums and test restoration in an isolated target before considering the backup complete.
+
+A full platform recovery also requires separate treatment of Auth provider/configuration settings, Edge Function code and settings, secrets, Realtime publication settings, DNS, Cloudflare Worker configuration, and external email integrations. A database dump alone is not a full platform backup.
+
+**Plan/cost safeguard:** Do not upgrade the project, enable PITR, create a paid branch, or create a paid duplicate project for this task without a separate cost review and explicit approval. The current project plan is not exposed by the project metadata response and remains unverified.
