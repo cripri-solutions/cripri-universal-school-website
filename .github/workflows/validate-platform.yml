@@ -20,3 +20,5 @@ jobs:
         run: node --check cloudflare-school-router.js
       - name: Test Cloudflare Worker routing and security
         run: node --test cloudflare-school-router.test.mjs
+      - name: Validate universal institution registration form
+        run: python3 scripts/validate-institution-form.py
