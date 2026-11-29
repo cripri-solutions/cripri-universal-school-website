@@ -1,0 +1,57 @@
+# CRIPRI Platform — Live migration ledger snapshot
+
+**Captured:** 2026-11-28  
+**Supabase project:** `CRIPRI Platform` (`dudrolmymjwphwivrlko`)  
+**Database:** PostgreSQL 17.11.0.011  
+**Status:** Read-only metadata snapshot; not a migration backup or schema dump.
+
+This file records the exact 22 migration version/name pairs returned by the live Supabase migration-list operation on 28 November 2026. It is intentionally separate from executable SQL migration files.
+
+| # | Version | Live migration name |
+|---:|---|---|
+| 1 | 20261118092908 | allow_active_platform_reviewers_to_view_all_schools |
+| 2 | 20261118150208 | add_domain_quotation_tracking |
+| 3 | 20261119065553 | school_website_content_and_media |
+| 4 | 20261119065603 | school_website_manager_access_grants |
+| 5 | 20261119123610 | add_school_public_profile_fields |
+| 6 | 20261122063221 | create_super_admin_payment_register |
+| 7 | 20261122081508 | grant_platform_payment_register_access |
+| 8 | 20261122112030 | enforce_confirmed_subscription_payment_before_activation |
+| 9 | 20261122112330 | require_full_plan_amount_for_selected_activation_payment |
+| 10 | 20261122113531 | add_authorized_30_day_demo_trial_activation |
+| 11 | 20261122114504 | add_verified_subscription_renewal |
+| 12 | 20261122114519 | prevent_demo_trial_from_being_renewed_as_paid_subscription |
+| 13 | 20261122115015 | restrict_free_demo_trial_to_telwa_girls |
+| 14 | 20261123051503 | enforce_public_school_website_subscription_access |
+| 15 | 20261123080237 | school_approval_notifications |
+| 16 | 20261123090236 | school_admin_management_audit |
+| 17 | 20261123134619 | grant_school_profile_column_updates |
+| 18 | 20261125145704 | extend_institution_types_for_universal_registration |
+| 19 | 20261126081455 | align_institution_notifications_and_secure_subscription_rpc |
+| 20 | 20261126081643 | revoke_direct_execution_of_subscription_trigger_functions |
+| 21 | 20261126081812 | add_public_institution_profile_view |
+| 22 | 20261126204617 | grant_public_union_application_submission |
+
+## Source comparison result
+
+The repository was checked across all 10 active branches. The `supabase/migrations/` directories contained:
+- `main`: 1 SQL file.
+- `feature/universal-institution-manager`: 10 SQL files.
+- Other inspected branches: between 1 and 4 SQL files each.
+
+No exact version/name migration filename corresponding to these 22 live records was found in any inspected branch migration directory. Exact expected-path GitHub commit-history checks also returned zero commits for all 22 filenames.
+
+This is a source-recovery finding, not evidence of live database corruption. GitHub history search cannot rule out external archives, old local workstations, deleted inaccessible refs, or Supabase deployment artifacts.
+
+## Required handling
+
+- Treat the table above as a frozen metadata observation.
+- Do not turn this list into executable migration SQL.
+- Do not insert, delete, rename, fake, or rewrite live migration ledger rows.
+- Do not replay these migrations against the existing production database.
+- Recover original SQL only from a trusted source and verify its provenance.
+- If original SQL cannot be recovered, create a separately labelled current-state schema snapshot; never represent that snapshot as historical migration source.
+
+## Explicit non-actions
+
+No schema or data was changed. No migration was applied. No backup was exported. No project was branched, restored, upgraded, or deployed.
