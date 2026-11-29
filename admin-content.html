@@ -34,6 +34,7 @@
 <div class="field"><label for="venue">Venue (if applicable)</label><input id="venue" maxlength="250"></div>
 <div class="field"><label for="eventStart">Event start</label><input id="eventStart" type="datetime-local"></div>
 <div class="field"><label for="eventEnd">Event end</label><input id="eventEnd" type="datetime-local"></div>
+<div class="field"><label for="publishAt">Publish on (leave blank to save as draft)</label><input id="publishAt" type="datetime-local"></div>
 <div class="field"><label for="deadline">Application deadline</label><input id="deadline" type="date"></div>
 <div class="field"><label for="applicationEmail">Application email</label><input id="applicationEmail" type="email"></div>
 <div class="field"><label for="applicationUrl">Application link</label><input id="applicationUrl" type="url" placeholder="https://..."></div>
@@ -64,14 +65,14 @@
     rows=data||[];
     render();
     const {data:auditData,error:auditError}=await client.from("school_content_item_audit").select("action,content_title,occurred_at").eq("school_id",schoolId).order("occurred_at",{ascending:false}).limit(50);
-    if(auditError)throw auditError;
     $("auditList").replaceChildren();
+    if(auditError){const li=document.createElement("li");li.textContent="Activity history is restricted by the current administrator role."; $("auditList").append(li);return;}
     (auditData||[]).forEach(x=>{const li=document.createElement("li");li.textContent=new Date(x.occurred_at).toLocaleString()+" — "+x.action+" · "+x.content_title;$("auditList").append(li);});
     if(!auditData?.length){const li=document.createElement("li");li.textContent="No activity recorded.";$("auditList").append(li);}
   };
   const resetForm = () => {
     editingId=null;
-    ["contentTitle","summary","contentBody","venue","eventStart","eventEnd","deadline","applicationEmail","applicationUrl","mediaPath","videoUrl"].forEach(id=>$(id).value="");
+    ["contentTitle","summary","contentBody","venue","eventStart","eventEnd","publishAt","deadline","applicationEmail","applicationUrl","mediaPath","videoUrl"].forEach(id=>$(id).value="");
     $("contentType").value="announcement";$("save").textContent="Save draft";$("cancelEdit").classList.add("hidden");$("formHeading").textContent="Add content";
   };
   const setStatus = async (item,status) => {
@@ -110,7 +111,7 @@
   };
   const edit=item=>{
     editingId=item.id;$("contentType").value=item.content_type;$("contentTitle").value=item.title||"";$("summary").value=item.summary||"";$("contentBody").value=item.body||"";
-    $("venue").value=item.venue||"";$("eventStart").value=toLocal(item.event_start_at);$("eventEnd").value=toLocal(item.event_end_at);
+    $("venue").value=item.venue||"";$("eventStart").value=toLocal(item.event_start_at);$("eventEnd").value=toLocal(item.event_end_at);$("publishAt").value=toLocal(item.publish_at);
     $("deadline").value=item.application_deadline||"";$("applicationEmail").value=item.application_email||"";$("applicationUrl").value=item.application_url||"";
     $("mediaPath").value=item.media_path||"";$("videoUrl").value=item.video_url||"";
     $("save").textContent="Save amendments as draft";$("cancelEdit").classList.remove("hidden");$("formHeading").textContent="Amend content";window.scrollTo({top:0,behavior:"smooth"});
@@ -131,19 +132,21 @@
   $("save").addEventListener("click",async()=>{
     const title=$("contentTitle").value.trim();
     if(!title){say("formStatus","Enter a title before saving.");return;}
+    const publishAt=dateValue($("publishAt").value);
+    const scheduled=!!publishAt && new Date(publishAt).getTime()>Date.now();
     const record={
       content_type:$("contentType").value,title:title,summary:$("summary").value.trim()||null,body:$("contentBody").value.trim()||null,
       venue:$("venue").value.trim()||null,event_start_at:dateValue($("eventStart").value),event_end_at:dateValue($("eventEnd").value),
       application_deadline:$("deadline").value||null,application_email:$("applicationEmail").value.trim()||null,
       application_url:$("applicationUrl").value.trim()||null,media_path:$("mediaPath").value.trim()||null,video_url:$("videoUrl").value.trim()||null,
-      status:"draft",publish_at:null,updated_by:currentUser.id,updated_at:new Date().toISOString()
+      status:scheduled?"scheduled":"draft",publish_at:scheduled?publishAt:null,updated_by:currentUser.id,updated_at:new Date().toISOString()
     };
     try{
       let result;
       if(editingId)result=await client.from("school_content_items").update(record).eq("id",editingId).eq("school_id",schoolId);
       else result=await client.from("school_content_items").insert({...record,school_id:schoolId,created_by:currentUser.id});
       if(result.error)throw result.error;
-      resetForm();await load();say("formStatus","Saved as draft. Publish when ready.");
+      resetForm();await load();say("formStatus",scheduled?"Content scheduled for publication.":"Saved as draft. Publish when ready.");
     }catch(e){say("formStatus",e.message||"Could not save content.");}
   });
   $("cancelEdit").addEventListener("click",resetForm);
