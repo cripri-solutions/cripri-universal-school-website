@@ -1,4 +1,0 @@
-project_id = "dudrolmymjwphwivrlko"
-
-[functions.manage-site-content]
-verify_jwt = true
