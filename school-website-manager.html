@@ -879,6 +879,11 @@ async function initialiseWorkspace() {
       'View-only: contact your Institution Administrator to change profile details.';
   }
 
+  // Database RLS permits content editors to create and update drafts only.
+  // Match the interface to that permission so it never offers publishing actions.
+  $('contentStatus').value = 'draft';
+  $('contentStatus').disabled = currentRole === 'content_editor';
+
   $('loginSection').classList.add('hidden');
   $('workspace').classList.remove('hidden');
 
@@ -1206,6 +1211,8 @@ function renderContent() {
 
     edit.className = 'secondary';
     edit.textContent = 'View / Edit';
+    edit.disabled = currentRole === 'content_editor' && record.status !== 'draft';
+    if(edit.disabled) edit.title = 'Content editors can edit draft content only.';
 
     edit.addEventListener('click',() => editContent(record));
 
@@ -1275,6 +1282,8 @@ function renderItems(records,elementId) {
     const edit = document.createElement('button');
     edit.className = 'secondary';
     edit.textContent = 'View / Edit';
+    edit.disabled = currentRole === 'content_editor' && record.status !== 'draft';
+    if(edit.disabled) edit.title = 'Content editors can edit draft content only.';
 
     edit.addEventListener('click',() => editContent(record));
 
@@ -1331,6 +1340,11 @@ function newContent(type='announcement') {
 // ======================================================
 
 function editContent(record) {
+
+  if(currentRole === 'content_editor' && record.status !== 'draft') {
+    message('contentMessage','Content editors can edit draft content only. Ask your Institution Administrator to change published or scheduled content.');
+    return;
+  }
 
   clearForm();
 
@@ -1476,6 +1490,10 @@ $('contentForm').addEventListener('submit',async event => {
     }
 
     const status = $('contentStatus').value;
+
+    if(currentRole === 'content_editor' && status !== 'draft') {
+      throw new Error('Content editors can save drafts only. Ask your Institution Administrator to publish or schedule content.');
+    }
 
     let publishAt = null;
 
