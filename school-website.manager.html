@@ -496,6 +496,14 @@ footer {
           <tbody id="recoveryTable"><tr><td colspan="4">Loading recovery items...</td></tr></tbody>
         </table>
       </div>
+      <h3>Media cleanup follow-up</h3>
+      <p class="muted">If a database record was erased but its attached Storage file could not be removed, retry cleanup here. The original file path remains in the audit history.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Deleted content</th><th>Original media path</th><th>Action</th></tr></thead>
+          <tbody id="mediaCleanupTable"><tr><td colspan="3">Loading media cleanup...</td></tr></tbody>
+        </table>
+      </div>
     </div>
 
   </div>
@@ -844,7 +852,7 @@ async function initialiseWorkspace() {
 
   currentRole = membership.role;
 
-  if(!['school_admin','content_editor'].includes(currentRole)) {
+  if(!['school_admin','institution_admin','content_editor'].includes(currentRole)) {
 
     await supabase.auth.signOut();
 
@@ -871,7 +879,7 @@ async function initialiseWorkspace() {
   currentSchool = school;
   populateSchoolProfile();
 
-  if(currentRole !== 'school_admin') {
+  if(!['school_admin','institution_admin'].includes(currentRole)) {
     $('profileForm').querySelectorAll('input,textarea,button')
       .forEach(control => control.disabled = true);
 
@@ -965,7 +973,7 @@ $('profileForm').addEventListener('submit',async event => {
 
   event.preventDefault();
 
-  if(currentRole !== 'school_admin') {
+  if(!['school_admin','institution_admin'].includes(currentRole)) {
     message('profileMessage','Only the School Admin can update the school profile.');
     return;
   }
@@ -1066,9 +1074,10 @@ async function loadContent() {
   renderRecent();
   renderContent();
   renderRecoveryBin();
+  if(['school_admin','institution_admin'].includes(currentRole)) await renderMediaCleanup();
 
   const recoveryToggle = $('toggleRecoveryBin');
-  if (recoveryToggle) recoveryToggle.hidden = currentRole !== 'school_admin';
+  if (recoveryToggle) recoveryToggle.hidden = !['school_admin','institution_admin'].includes(currentRole);
 
   message(
     'contentMessage',
@@ -1211,7 +1220,7 @@ function renderContent() {
 
     actions.appendChild(edit);
 
-    if(currentRole === 'school_admin') {
+    if(['school_admin','institution_admin'].includes(currentRole)) {
       const remove = document.createElement('button');
       remove.className = 'danger';
       remove.textContent = 'Delete';
@@ -1280,7 +1289,7 @@ function renderItems(records,elementId) {
 
     article.append(heading,description,status,edit);
 
-    if(currentRole === 'school_admin') {
+    if(['school_admin','institution_admin'].includes(currentRole)) {
       const remove = document.createElement('button');
       remove.className = 'danger';
       remove.textContent = 'Delete';
@@ -1608,7 +1617,7 @@ async function archiveContent(id) {
 // ======================================================
 
 async function deleteContent(record) {
-  if(currentRole !== 'school_admin') {
+  if(!['school_admin','institution_admin'].includes(currentRole)) {
     alert('Only the School Admin can move content to the Recovery Bin.');
     return;
   }
@@ -1658,7 +1667,7 @@ function renderRecoveryBin() {
     const date = document.createElement('td');
     date.textContent = formatDate(record.updated_at || record.created_at);
     const actions = document.createElement('td');
-    if(currentRole === 'school_admin') {
+    if(['school_admin','institution_admin'].includes(currentRole)) {
       const restore = document.createElement('button');
       restore.className = 'secondary';
       restore.textContent = 'Restore as Draft';
@@ -1677,8 +1686,71 @@ function renderRecoveryBin() {
   });
 }
 
+async function renderMediaCleanup() {
+  const body = $('mediaCleanupTable');
+  if(!body) return;
+  body.replaceChildren();
+  const {data,error} = await supabase
+    .from('school_content_item_audit')
+    .select('id,content_title,media_path,media_cleanup_status,occurred_at')
+    .eq('school_id',currentSchool.id)
+    .eq('action','PERMANENTLY_DELETED')
+    .not('media_path','is',null)
+    .eq('media_cleanup_status','pending')
+    .order('occurred_at',{ascending:false});
+  if(error) {
+    const row=document.createElement('tr'),cell=document.createElement('td');
+    cell.colSpan=3;cell.textContent='Media cleanup history is unavailable for this account.';
+    row.appendChild(cell);body.appendChild(row);return;
+  }
+  if(!data?.length) {
+    const row=document.createElement('tr'),cell=document.createElement('td');
+    cell.colSpan=3;cell.textContent='No pending media cleanup.';
+    row.appendChild(cell);body.appendChild(row);return;
+  }
+  data.forEach(item=>{
+    const row=document.createElement('tr'),title=document.createElement('td'),path=document.createElement('td'),action=document.createElement('td');
+    title.textContent=item.content_title;path.textContent=item.media_path;
+    const button=document.createElement('button');button.className='success';button.textContent='Retry file cleanup';
+    button.addEventListener('click',()=>retrySchoolMediaCleanup(item,button));
+    action.appendChild(button);row.append(title,path,action);body.appendChild(row);
+  });
+}
+
+function getSchoolMediaObjectPath(mediaValue) {
+  if(!mediaValue || !currentSchool) throw new Error('The media object or school is not available.');
+  const value=String(mediaValue).trim();
+  const marker='/storage/v1/object/public/school-media/';
+  let objectPath=value;
+  if(value.startsWith('https://')) {
+    const pathname=new URL(value).pathname;
+    const at=pathname.indexOf(marker);
+    if(at<0) throw new Error('The media URL is not a recognized school-media object.');
+    objectPath=decodeURIComponent(pathname.slice(at+marker.length));
+  }
+  if(!objectPath.startsWith(currentSchool.id+'/')) throw new Error('The Storage object does not belong to the current school.');
+  return objectPath;
+}
+
+async function retrySchoolMediaCleanup(item,button) {
+  if(!['school_admin','institution_admin'].includes(currentRole)) { alert('School administrator access is required.'); return; }
+  if(!confirm('Retry removal of the stored media file for "'+item.content_title+'"?')) return;
+  button.disabled=true;
+  try {
+    const objectPath=getSchoolMediaObjectPath(item.media_path);
+    const {error:storageError}=await supabase.storage.from('school-media').remove([objectPath]);
+    if(storageError) throw storageError;
+    const {error:markError}=await supabase.rpc('mark_school_media_cleanup_complete',{p_audit_id:item.id});
+    if(markError) throw markError;
+    await renderMediaCleanup();
+    alert('Storage cleanup completed and recorded.');
+  } catch(error) {
+    alert('Media cleanup is still pending: '+error.message);
+  } finally { button.disabled=false; }
+}
+
 async function restoreContent(record) {
-  if(currentRole !== 'school_admin' || !record || !record.id || !currentSchool) {
+  if(!['school_admin','institution_admin'].includes(currentRole) || !record || !record.id || !currentSchool) {
     alert('School administrator access is required.');
     return;
   }
@@ -1702,27 +1774,52 @@ async function restoreContent(record) {
 }
 
 async function permanentlyDeleteContent(record) {
-  if(currentRole !== 'school_admin' || !record || !record.id || !currentSchool) {
+  if(!['school_admin','institution_admin'].includes(currentRole) || !record || !record.id || !currentSchool) {
     alert('School administrator access is required.');
     return;
   }
-  const label = record.title || 'this content';
-  if(!confirm('PERMANENTLY DELETE "' + label + '"? This cannot be undone. The audit record will be retained.')) return;
+  const label=record.title||'this content';
+  if(!confirm('PERMANENTLY DELETE "'+label+'" from the database? Its attached school-media file will also be removed. This cannot be undone.')) return;
+  let databaseDeleted=false;
   try {
-    const {data,error} = await supabase.rpc('manage_school_content_item', {
-      p_content_id: record.id,
-      p_action: 'permanent_delete',
-      p_confirm_permanent_delete: true
+    const {data,error}=await supabase.rpc('manage_school_content_item',{
+      p_content_id:record.id,p_action:'permanent_delete',p_confirm_permanent_delete:true
     });
     if(error) throw error;
-    if(!data || data.status !== 'permanently_deleted') throw new Error('Permanent deletion was not confirmed by the database.');
+    if(!data || data.status!=='permanently_deleted') throw new Error('Permanent deletion was not confirmed by the database.');
+    databaseDeleted=true;
+    if(record.media_path) {
+      const {data:audit,error:auditError}=await supabase
+        .from('school_content_item_audit')
+        .select('id,media_path')
+        .eq('school_id',currentSchool.id)
+        .eq('content_id',record.id)
+        .eq('action','PERMANENTLY_DELETED')
+        .order('occurred_at',{ascending:false})
+        .limit(1)
+        .maybeSingle();
+      if(auditError) throw auditError;
+      if(!audit?.id || !audit.media_path) throw new Error('The media cleanup audit entry could not be located.');
+      const objectPath=getSchoolMediaObjectPath(audit.media_path);
+      const {error:storageError}=await supabase.storage.from('school-media').remove([objectPath]);
+      if(storageError) throw storageError;
+      const {error:markError}=await supabase.rpc('mark_school_media_cleanup_complete',{p_audit_id:audit.id});
+      if(markError) throw markError;
+    }
     await loadContent();
-    $('recoveryBinPanel').hidden = false;
-    $('toggleRecoveryBin').textContent = 'Close Recovery Bin';
-    alert('Content permanently deleted. The audit record has been retained.');
+    $('recoveryBinPanel').hidden=false;
+    $('toggleRecoveryBin').textContent='Close Recovery Bin';
+    alert('Content record and attached media were permanently deleted. The audit history was retained.');
   } catch(error) {
+    if(databaseDeleted) {
+      await loadContent();
+      $('recoveryBinPanel').hidden=false;
+      $('toggleRecoveryBin').textContent='Close Recovery Bin';
+      alert('The database record was erased, but media cleanup remains pending. Use the Retry file cleanup action in the Recovery Bin. Details: '+error.message);
+      return;
+    }
     console.error('Permanent content deletion failed:',error);
-    alert('Permanent deletion failed: ' + error.message);
+    alert('Permanent deletion failed: '+error.message);
   }
 }
 
