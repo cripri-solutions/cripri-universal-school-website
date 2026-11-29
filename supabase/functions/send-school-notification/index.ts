@@ -8,7 +8,7 @@ import {
 } from "./notification-idempotency.js";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://cripri-solutions.github.io",
+  "Access-Control-Allow-Origin": "https://criprisolutions.co.ke",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
