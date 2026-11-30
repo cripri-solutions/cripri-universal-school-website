@@ -42,23 +42,108 @@ Deno.serve(async (req: Request) => {
 
     if (action === "invite") {
       const email = String(body.email || "").trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
-      const { data: invitation, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-        redirectTo: "https://criprisolutions.co.ke/school-website-manager.html",
-        data: { invited_school_id: schoolId, invited_role: role }
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
+
+      const resendKey = Deno.env.get("RESEND_API_KEY");
+      const fromEmail = Deno.env.get("RESEND_FROM_EMAIL");
+      if (!resendKey || !fromEmail)
+        return reply({ error: "Invitation email service is not configured. No invitation was created." }, 500);
+
+      // Generate the invitation without sending it. This creates the unconfirmed Auth user
+      // and gives us its ID so membership and audit records can be written first.
+      const { data: generated, error: generateError } = await admin.auth.admin.generateLink({
+        type: "invite",
+        email,
+        options: {
+          redirectTo: "https://criprisolutions.co.ke/school-website-manager.html",
+          data: { invited_school_id: schoolId, invited_role: role },
+        },
       });
-      if (inviteError) return reply({ error: inviteError.message }, 400);
-      const targetId = invitation.user?.id;
-      if (!targetId) return reply({ error: "Invitation was sent but no user ID was returned. Check Auth users before retrying." }, 502);
+      if (generateError || !generated?.user?.id || !generated.properties?.action_link)
+        return reply({ error: generateError?.message || "Could not prepare the invitation link." }, 400);
+
+      const targetId = generated.user.id;
+      const actionLink = generated.properties.action_link;
+
       const { error: membershipError } = await admin.from("school_memberships")
         .upsert({ school_id: schoolId, user_id: targetId, role }, { onConflict: "school_id,user_id" });
-      if (membershipError) return reply({ error: "Invitation created but membership failed: " + membershipError.message }, 500);
+      if (membershipError) {
+        const { error: cleanupError } = await admin.auth.admin.deleteUser(targetId);
+        if (cleanupError) console.error("Failed to clean up Auth user after membership failure:", cleanupError);
+        return reply({ error: "Membership could not be recorded; no invitation email was sent. " + membershipError.message }, 500);
+      }
+
       const { error: auditError } = await admin.from("school_admin_audit").insert({
+        school_id: schoolId, target_user_id: targetId, actor_user_id: userData.user.id,
+        action: "invitation_prepared", role, target_email: email
+      });
+      if (auditError) {
+        const { error: membershipCleanupError } = await admin.from("school_memberships")
+          .delete().eq("school_id", schoolId).eq("user_id", targetId);
+        if (membershipCleanupError) console.error("Failed to roll back membership after audit failure:", membershipCleanupError);
+        const { error: userCleanupError } = await admin.auth.admin.deleteUser(targetId);
+        if (userCleanupError) console.error("Failed to roll back Auth user after audit failure:", userCleanupError);
+        return reply({ error: "Audit recording failed; membership was rolled back where possible and no invitation email was sent. " + auditError.message }, 500);
+      }
+
+      const emailPayload = {
+        from: fromEmail,
+        to: [email],
+        subject: "You are invited to manage your institution website",
+        text: `You have been invited to manage ${school.name} on CRIPRI. Open this secure invitation link to accept and set up your account: ${actionLink}\\n\\nIf you were not expecting this invitation, you can ignore this email.`,
+        html: `<p>You have been invited to manage <strong>${String(school.name).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!))}</strong> on CRIPRI.</p><p><a href="${actionLink}">Accept invitation and set up your account</a></p><p>If you were not expecting this invitation, you can ignore this email.</p>`,
+      };
+      let resendResponse: Response;
+      let resendBody: Record<string, unknown> = {};
+      try {
+        resendResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendKey}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": `cripri-admin-invite-${schoolId}-${targetId}-${crypto.randomUUID()}`,
+          },
+          body: JSON.stringify(emailPayload),
+        });
+        resendBody = await resendResponse.json().catch(() => ({}));
+      } catch (sendError) {
+        console.error("Invitation email delivery outcome is uncertain:", sendError);
+        return reply({
+          error: "Membership and audit were recorded, but email delivery could not be confirmed. Check Resend logs before retrying.",
+          invitation_prepared: true,
+          email_delivery: "unknown",
+          email: email,
+        }, 502);
+      }
+
+      if (!resendResponse.ok) {
+        const providerMessage = String(resendBody.message || resendBody.error || "Email provider rejected the invitation.");
+        await admin.from("school_admin_audit").insert({
+          school_id: schoolId, target_user_id: targetId, actor_user_id: userData.user.id,
+          action: "invitation_email_failed", role, target_email: email
+        });
+        return reply({
+          error: "Membership and preparation audit were recorded, but the email provider rejected delivery: " + providerMessage,
+          invitation_prepared: true,
+          email_delivery: "failed",
+          email: email,
+        }, 502);
+      }
+
+      const { error: sentAuditError } = await admin.from("school_admin_audit").insert({
         school_id: schoolId, target_user_id: targetId, actor_user_id: userData.user.id,
         action: "invited", role, target_email: email
       });
-      if (auditError) console.error("Audit insert failed:", auditError);
-      return reply({ success: true, message: "Invitation sent and institution membership recorded.", email });
+      if (sentAuditError) console.error("Invitation sent but final audit insert failed; preparation audit remains:", sentAuditError);
+
+      return reply({
+        success: true,
+        message: "Invitation email accepted by Resend; institution membership and preparation audit were recorded.",
+        email,
+        email_delivery: "accepted",
+        resend_id: resendBody.id || null,
+        audit_finalized: !sentAuditError,
+      });
     }
 
     const userId = String(body.user_id || "");
