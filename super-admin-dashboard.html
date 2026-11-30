@@ -149,6 +149,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
         <thead>
           <tr>
             <th>Institution</th>
+            <th>Institution Type</th>
             <th>Contact Person</th>
             <th>Submitted</th>
             <th>Status</th>
@@ -182,6 +183,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
         <thead>
           <tr>
             <th>Institution Name</th>
+            <th>Institution Type</th>
             <th>Institution ID</th>
             <th>Website Slug</th>
             <th>Location</th>
@@ -191,7 +193,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
           </tr>
         </thead>
         <tbody id="schoolTableBody">
-          <tr><td colspan="7" class="empty">Loading institutions...</td></tr>
+          <tr><td colspan="8" class="empty">Loading institutions...</td></tr>
         </tbody>
       </table>
     </div>
@@ -257,7 +259,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
           </tr>
         </thead>
         <tbody id="approvalTableBody">
-          <tr><td colspan="7" class="empty">Loading applications...</td></tr>
+          <tr><td colspan="8" class="empty">Loading applications...</td></tr>
         </tbody>
       </table>
     </div>
@@ -266,7 +268,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
   <div class="panel">
     <h3>Approval Guidelines</h3>
     <div class="notice">
-      Only authorised CRIPRI platform reviewers can approve or reject school applications.
+      Only authorised CRIPRI platform reviewers can approve or reject institution applications.
       Decisions are processed by the database review function.
     </div>
     <p class="muted">
@@ -471,7 +473,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 </main>
 </div>
 
-<footer>CRIPRI TECHNOLOGIES © 2026 | Universal School Platform</footer>
+<footer>CRIPRI TECHNOLOGIES © 2026 | Universal Institution Platform</footer>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm';
@@ -640,7 +642,7 @@ async function loadSchools() {
 
   const { data, error } = await supabase
     .from('schools')
-    .select('id,name,slug,status,created_at,country,county,physical_address')
+    .select('id,name,slug,status,created_at,country,county,physical_address,institution_type')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -680,6 +682,7 @@ function renderSchools() {
       s.country,
       s.county,
       s.physical_address,
+      s.institution_type,
       s.status
     ]
     .filter(Boolean)
@@ -694,12 +697,12 @@ function renderSchools() {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
 
-    td.colSpan = 7;
+    td.colSpan = 8;
     td.className = 'empty';
 
     td.textContent = currentSchools.length
-      ? 'No schools match your search.'
-      : 'No school records found.';
+      ? 'No institutions match your search.'
+      : 'No institution records found.';
 
     tr.appendChild(td);
     body.appendChild(tr);
@@ -711,6 +714,7 @@ function renderSchools() {
     const tr = document.createElement('tr');
 
     makeCell(tr, s.name);
+    makeCell(tr, institutionTypeLabel(s.institution_type));
     makeCell(tr, s.id);
     makeCell(tr, s.slug);
 
@@ -1018,7 +1022,7 @@ async function loadSchoolApplications() {
 
   const { data, error } = await supabase
     .from('school_applications')
-    .select('id,school_name,contact_person,contact_email,contact_phone,contact_role,school_category,country,region,physical_address,requested_slug,message,status,created_at,reviewed_at,review_reason')
+    .select('id,school_name,institution_type,other_institution_type,contact_person,contact_email,contact_phone,contact_role,school_category,country,region,physical_address,requested_slug,message,status,created_at,reviewed_at,review_reason')
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -1071,7 +1075,7 @@ function renderApplications() {
     const tr = document.createElement('tr');
     const td = document.createElement('td');
 
-    td.colSpan = 7;
+    td.colSpan = 8;
     td.className = 'empty';
     td.textContent = 'No applications found for this status.';
 
@@ -1085,6 +1089,7 @@ function renderApplications() {
     const tr = document.createElement('tr');
 
     makeCell(tr, app.school_name);
+    makeCell(tr, institutionTypeLabel(app.institution_type));
     makeCell(tr, app.contact_person);
 
     makeCell(
