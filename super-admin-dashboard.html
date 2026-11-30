@@ -201,7 +201,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 <section id="approvals" class="section">
   <div class="topline">
     <div>
-      <h1>School Approvals</h1>
+      <h1>Institution Approvals</h1>
       <div class="muted">Review school registration applications.</div>
     </div>
     <button class="primary" id="refreshApprovals">↻ Refresh Applications</button>
@@ -344,7 +344,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
   <div class="notice" id="subscriptionHealthMessage">Expiry monitoring will appear here.</div>
   <div class="panel">
     <h3>Renewal reminders and expired subscriptions</h3>
-    <div class="muted">Schools with an active or trial subscription expiring within 30 days, plus expired records requiring attention.</div>
+    <div class="muted">Institutions with an active or trial subscription expiring within 30 days, plus expired records requiring attention.</div>
     <div id="subscriptionReminderList" class="notice">Loading renewal reminders...</div>
   </div>
   <div class="panel">
@@ -586,7 +586,7 @@ async function copySchoolWebsiteLink(url, button) {
     await navigator.clipboard.writeText(url);
     const original = button.textContent;
     button.textContent = 'Copied!';
-    setMessage('schoolsMessage', 'Public school website link copied to clipboard.', 'success');
+    setMessage('schoolsMessage', 'Public institution website link copied to clipboard.', 'success');
     window.setTimeout(() => { button.textContent = original; }, 1800);
   } catch (error) {
     window.prompt('Copy this public school website link:', url);
@@ -635,7 +635,7 @@ async function loadSchools() {
 
   setMessage(
     'schoolsMessage',
-    'Loading registered schools from Supabase...'
+    'Loading registered institutions from Supabase...'
   );
 
   const { data, error } = await supabase
@@ -662,7 +662,7 @@ async function loadSchools() {
 
   setMessage(
     'schoolsMessage',
-    currentSchools.length + ' school record(s) loaded from the schools table.',
+    currentSchools.length + ' institution record(s) loaded from the institutions table.',
     'success'
   );
 }
