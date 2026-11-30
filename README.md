@@ -8,7 +8,8 @@ https://cripri-solutions.github.io/cripri-universal-school-website/
 
 ## What this repository currently contains
 
-- `index.html` — CRIPRI platform landing page explaining the service and school onboarding approach.
+- `index.html` — CRIPRI platform landing page with a direct link to the live institution application form.
+- `register-institution.html` — live multi-institution application form connected to the CRIPRI Platform Supabase project's `public.school_applications` table.
 - `style.css` — responsive visual design shared by the public pages.
 - `school-registration-preview.html` — demonstration of the proposed school application form; it is disabled and does not submit or store data.
 - `portal-preview.html` — sample school administrator workspace; it has no login or database.
@@ -25,17 +26,17 @@ The public static pages are hosted on GitHub Pages. Firebase is not currently co
 
 This is currently a public website and set of interface previews. It does **not** yet:
 - collect or transmit school applications;
-- create school accounts or administrator logins;
+- create school accounts or administrator logins automatically;
 - approve or reject applications;
 - generate school IDs;
 - save or publish school content from a dashboard;
-- provide a private database.
+- publish school content from a dashboard;
 
-Do not enter real school details, passwords, student information or confidential information into preview pages. The registration form is disabled and the review/dashboard pages use illustrative content only.
+Do not enter passwords, student information or confidential information into the application form. The registration form collects institution and authorised-contact details only. Review/dashboard pages may still contain illustrative preview content.
 
 ## Planned school onboarding
 
-1. A school submits an application through a future secure form.
+1. An institution submits an application through `register-institution.html`.
 2. The application is stored as `PENDING_REVIEW`.
 3. CRIPRI verifies the school and its authorised representative.
 4. An authorised CRIPRI reviewer records approval or rejection.
@@ -46,7 +47,7 @@ No school should be automatically activated simply because it submits an applica
 ## Hosting and cost approach
 
 - Keep public static website hosting on GitHub Pages.
-- Evaluate a separate Firebase project for the platform backend, starting with the no-cost Spark plan where supported.
+- The CRIPRI Platform Supabase project currently stores institution applications; retain the existing project and its row-level security policies.
 - Do not enable billing, upgrade to Blaze, enable Cloud Build or deploy paid services without explicit approval.
 - Secure role assignment and school activation must not be implemented in untrusted browser code. Any backend design must be tested before real applications are accepted.
 
