@@ -329,6 +329,7 @@ const supabase = createClient(
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
+let onboardingBySchool = new Map();
 
 /* DATABASE FIELD MAPPING */
 
@@ -399,10 +400,8 @@ async function verify() {
  $('authPanel').classList.add('hidden');
  $('workspace').classList.remove('hidden');
 
- await Promise.all([
-  loadSchools(),
-  loadRecords()
- ]);
+ await loadRecords();
+ await loadSchools();
 }
 
 /* LOAD SCHOOLS */
@@ -422,9 +421,12 @@ async function loadSchools() {
  (data || []).forEach(s => {
 
   const o = document.createElement('option');
+  const existingRecord = onboardingBySchool.get(s.id);
 
   o.value = s.id;
-  o.textContent = s.name + ' (' + s.status + ')';
+  o.textContent = existingRecord
+   ? s.name + ' (' + s.status + ') — onboarding exists; open it above'
+   : s.name + ' (' + s.status + ')';
 
   $('school').appendChild(o);
  });
@@ -445,6 +447,10 @@ async function loadRecords() {
   message('Could not load records: ' + error.message);
   return;
  }
+
+ onboardingBySchool = new Map(
+  (data || []).map(record => [record.school_id, record])
+ );
 
  $('records').replaceChildren();
 
@@ -544,6 +550,7 @@ async function openRecord(id) {
 
  await loadAudit(id);
 
+ $('school').value = data.school_id;
  $('formTitle').scrollIntoView({behavior:'smooth'});
 }
 
@@ -601,6 +608,17 @@ async function loadAudit(id) {
  });
 }
 
+/* OPEN EXISTING RECORD WHEN ITS SCHOOL IS SELECTED */
+
+$('school').addEventListener('change', async () => {
+ const existingRecord = onboardingBySchool.get($('school').value);
+
+ if(existingRecord && !$('recordId').value) {
+  message('This institution already has an onboarding record. Opening it instead of creating a duplicate.');
+  await openRecord(existingRecord.id);
+ }
+});
+
 /* SAVE OR UPDATE ONBOARDING RECORD */
 
 $('onboardingForm').addEventListener('submit', async e => {
@@ -635,6 +653,15 @@ $('onboardingForm').addEventListener('submit', async e => {
 
   if(!payload.school_id) {
    throw new Error('Please select a school.');
+  }
+
+  const existingRecord = onboardingBySchool.get(payload.school_id);
+  const editingRecordId = $('recordId').value;
+
+  if(existingRecord && existingRecord.id !== editingRecordId) {
+   await openRecord(existingRecord.id);
+   message('This institution already had an onboarding record. It has been opened for updating; no duplicate was created.');
+   return;
   }
 
   if(payload.domain_status === 'owned' && !payload.existing_domain) {
@@ -698,11 +725,24 @@ $('onboardingForm').addEventListener('submit', async e => {
     .single();
   }
 
-  if(result.error) throw result.error;
+  if(result.error) {
+   if(result.error.code === '23505') {
+    await loadRecords();
+    await loadSchools();
+    const duplicate = onboardingBySchool.get(payload.school_id);
+    if(duplicate) {
+     await openRecord(duplicate.id);
+     message('An onboarding record already exists for this institution. The existing record has been opened.');
+     return;
+    }
+   }
+   throw result.error;
+  }
 
   message('Onboarding record saved successfully.');
 
   await loadRecords();
+  await loadSchools();
   await openRecord(result.data.id);
 
  } catch(err) {
