@@ -1007,7 +1007,7 @@ byId('adminInviteForm').addEventListener('submit',async event=>{
   event.preventDefault(); const button=byId('adminInviteButton'); button.disabled=true; button.textContent='Sending invitation...';
   try {
     const result=await callAdminManagement({action:'invite',school_id:byId('adminInviteSchool').value,email:byId('adminInviteEmail').value.trim(),role:byId('adminInviteRole').value});
-    setMessage('adminsMessage',result.message+' Recipient: '+result.email,'success'); byId('adminInviteForm').reset(); await loadAdministrators();
+    setMessage('adminsMessage',result.message+' Recipient: '+result.email+(result.audit_finalized===false?' Warning: final delivery audit could not be recorded; the preparation audit remains available.':'') ,result.audit_finalized===false?'error':'success'); byId('adminInviteForm').reset(); await loadAdministrators();
   } catch(e){setMessage('adminsMessage','Invitation failed: '+e.message,'error');}
   finally{button.disabled=false;button.textContent='Send Invitation';}
 });
