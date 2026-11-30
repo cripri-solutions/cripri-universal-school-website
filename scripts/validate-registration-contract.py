@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 
 registration = Path("school-registration.html").read_text(encoding="utf-8")
-initial = Path("supabase/migrations/202611040001_initial_schema.sql").read_text(encoding="utf-8")
+initial = Path("supabase/archive/202611040001_initial_schema_new_project_only.sql").read_text(encoding="utf-8")
 fields = Path("supabase/migrations/202611250003_institution_application_fields.sql").read_text(encoding="utf-8")
 types = Path("supabase/migrations/202611250004_validate_institution_application_types.sql").read_text(encoding="utf-8")
 extra = Path("supabase/migrations/202611250005_other_institution_type.sql").read_text(encoding="utf-8")
@@ -163,19 +163,34 @@ for edge_path in (
 
 # Public institution website must read the preserved fields and display category and region safely.
 public_page = Path("school.html").read_text(encoding="utf-8")
-public_query = re.search(r'from\("institutions"\)\.select\("([^"]+)"\)', public_page)
-assert public_query, "Public institution profile query is missing."
-public_columns = set(public_query.group(1).split(","))
-assert {"institution_id", "name", "slug", "status", "institution_type"}.issubset(public_columns), (
-    "Base public institution profile query must remain compatible with the current live view."
-)
-optional_profile_query = re.search(
-    r'from\("institutions"\)\.select\("school_category,other_institution_type,region"\)',
+public_query = re.search(
+    r'from\("public_institution_profiles"\)\s*\.select\("([^"]+)"\)',
     public_page,
 )
-assert optional_profile_query, "Optional institution category, Other description and region query is missing."
-assert "missingOptionalColumn" in public_page and "Object.assign(school,profileDetails)" in public_page, (
-    "Optional profile fields must not break public rendering before their migration is installed."
+assert public_query, "Public institution page must use the restricted public profile view."
+public_columns = set(public_query.group(1).split(","))
+assert {
+    "institution_id", "name", "slug", "status", "institution_type",
+    "motto", "description", "welcome_message", "physical_address", "county",
+    "country", "contact_phone", "contact_email", "logo_path", "banner_path",
+    "school_category", "other_institution_type", "region",
+}.issubset(public_columns), "Public profile query must load the approved public institution fields."
+assert "missingOptionalColumn" not in public_page, "Public profile fields are now installed and must not be silently skipped."
+public_access_migration = Path(
+    "supabase/migrations/20261130085832_secure_public_institution_profile_access.sql"
+).read_text(encoding="utf-8")
+assert "security_barrier = true" in public_access_migration and "security_invoker = false" in public_access_migration, (
+    "Public institution profile view must be a filtered security-barrier view."
+)
+assert "WHERE s.status = 'active'" in public_access_migration, "Public profile view must expose active institutions only."
+assert "REVOKE ALL ON TABLE public.schools FROM anon, PUBLIC" in public_access_migration, (
+    "Anonymous users must not receive unrestricted schools-table access."
+)
+assert "GRANT SELECT (id, status) ON TABLE public.schools TO anon" in public_access_migration, (
+    "Anonymous content RLS checks require only the schools ID and status columns."
+)
+assert "REVOKE ALL ON TABLE public.institutions FROM anon, PUBLIC" in public_access_migration, (
+    "Anonymous users must use the restricted public profile view, not the internal institutions view."
 )
 assert 'text("contactCategory",category)' in public_page, "Public institution category is not rendered."
 assert 'school.institution_type==="other"?school.other_institution_type:null' in public_page, (
@@ -346,3 +361,36 @@ assert "institutionTypeLabel(app.institution_type)" in dashboard, "Approval tabl
 assert "institutionTypeLabel(s.institution_type)" in dashboard, "Institution table must display institution type."
 assert "medical_facility:'Medical Facility'" in dashboard, "Super Admin must label medical facilities correctly."
 print("Super Admin institution-type display contract passed.")
+
+
+# The existing-project reconciliation migration must preserve registration and review invariants.
+live_reconciliation = Path(
+    "supabase/migrations/20261130085659_reconcile_universal_institution_schema.sql"
+).read_text(encoding="utf-8")
+for field in (
+    "other_institution_type", "school_category", "region", "contact_person", "contact_role"
+):
+    assert f"ADD COLUMN IF NOT EXISTS {field}" in live_reconciliation, (
+        f"Live reconciliation must add missing field: {field}"
+    )
+assert "medical_facility" in live_reconciliation, "Live reconciliation must accept Medical Facility."
+assert live_reconciliation.index("INSERT INTO public.application_review_audit") < live_reconciliation.index("UPDATE public.school_applications"), (
+    "Live approval RPC must write the exact audit association before firing the status notification trigger."
+)
+assert "v_application.contact_email" in live_reconciliation, "Approval must preserve the contact email."
+assert "v_application.physical_address" in live_reconciliation, "Approval must preserve the physical address."
+assert "email_claimed_at" in live_reconciliation and "'sending'" in live_reconciliation, (
+    "Live notification schema must support atomic email-send claims."
+)
+assert "'facility_service'" in live_reconciliation, "Live content schema must support facilities and services."
+print("Live Supabase reconciliation contract passed: schema fields, review audit ordering, notification claims, and content types.")
+
+# Email notification deployment must use deterministic idempotency and atomic claim helpers.
+notification_helper = Path(
+    "supabase/functions/send-school-notification/notification-idempotency.js"
+).read_text(encoding="utf-8")
+for helper_name in ("claimNotification", "reclaimStaleNotification", "finalizeNotification", "notificationIdempotencyKey"):
+    assert f"function {helper_name}" in notification_helper, f"Notification helper missing: {helper_name}"
+assert "Idempotency-Key" in notification_sender, "Resend requests must include a stable idempotency key."
+assert "RESEND_IDEMPOTENCY_WINDOW_MS" in notification_sender, "Retries must respect Resend's idempotency window."
+print("Notification delivery contract passed: atomic claim, stale recovery, finalization, and provider idempotency.")
