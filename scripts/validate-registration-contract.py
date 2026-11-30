@@ -336,3 +336,13 @@ assert 'value="institution_admin"' in super_admin, "Super Admin must be able to 
 assert "institution_admin','school_admin','content_editor" in super_admin, "Super Admin role changes must preserve the institution administrator role."
 assert 'https://criprisolutions.co.ke/school-website-manager.html' in admin_management, "Administrator invitations must use the canonical manager URL."
 print("Institution administrator provisioning contract passed.")
+
+
+# Super Admin application and institution tables must display the selected type.
+dashboard = Path("super-admin-dashboard.html").read_text(encoding="utf-8")
+assert ".select('id,name,slug,status,created_at,country,county,physical_address,institution_type')" in dashboard, "Institution management query must load institution_type."
+assert "institution_type,other_institution_type,contact_person" in dashboard, "Application review query must load institution type and Other detail."
+assert "institutionTypeLabel(app.institution_type)" in dashboard, "Approval table must display institution type."
+assert "institutionTypeLabel(s.institution_type)" in dashboard, "Institution table must display institution type."
+assert "medical_facility:'Medical Facility'" in dashboard, "Super Admin must label medical facilities correctly."
+print("Super Admin institution-type display contract passed.")
