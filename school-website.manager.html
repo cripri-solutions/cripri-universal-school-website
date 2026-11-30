@@ -698,7 +698,8 @@ const supabase = window.supabase.createClient(
 const $ = id => document.getElementById(id);
 const initialHashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
 const initialQueryParams = new URLSearchParams(window.location.search);
-const invitationFlow = (initialHashParams.get('type') || initialQueryParams.get('type') || '').toLowerCase() === 'invite';
+const invitationType = (initialHashParams.get('type') || initialQueryParams.get('type') || '').toLowerCase();
+const invitationFlow = ['invite', 'recovery'].includes(invitationType);
 
 let currentUser = null;
 let currentSchool = null;
