@@ -277,6 +277,21 @@ footer {
 
       <p id="loginMessage" class="message"></p>
     </form>
+
+    <div id="invitationSetupPanel" class="hidden">
+      <h2>Complete Your Administrator Account</h2>
+      <p class="muted">Your invitation has been verified. Create a password to activate your school manager account.</p>
+      <form id="inviteSetupForm">
+        <label for="invitePassword">Create Password</label>
+        <input id="invitePassword" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="invitePasswordConfirm">Confirm Password</label>
+        <input id="invitePasswordConfirm" type="password" autocomplete="new-password" minlength="10" required>
+        <div class="actions">
+          <button class="primary" id="inviteSetupButton" type="submit">Create Password & Continue</button>
+        </div>
+        <p id="inviteSetupMessage" class="message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -681,6 +696,9 @@ const supabase = window.supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
+const initialHashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+const initialQueryParams = new URLSearchParams(window.location.search);
+const invitationFlow = (initialHashParams.get('type') || initialQueryParams.get('type') || '').toLowerCase() === 'invite';
 
 let currentUser = null;
 let currentSchool = null;
@@ -808,6 +826,50 @@ $('loginForm').addEventListener('submit', async event => {
 
   }
 
+});
+
+// ======================================================
+// FIRST-TIME INVITATION PASSWORD SETUP
+// ======================================================
+
+function showInvitationSetup(user) {
+  $('loginForm').classList.add('hidden');
+  $('invitationSetupPanel').classList.remove('hidden');
+  if (user && user.email) {
+    $('inviteSetupMessage').textContent = 'Invitation verified for ' + user.email + '.';
+  }
+}
+
+$('inviteSetupForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = $('invitePassword').value;
+  const confirmation = $('invitePasswordConfirm').value;
+  const button = $('inviteSetupButton');
+  if (password.length < 10) {
+    message('inviteSetupMessage','Use a password with at least 10 characters.');
+    return;
+  }
+  if (password !== confirmation) {
+    message('inviteSetupMessage','The passwords do not match.');
+    return;
+  }
+  button.disabled = true;
+  button.textContent = 'Creating password...';
+  message('inviteSetupMessage','Securing your account...');
+  try {
+    const {data,error} = await supabase.auth.updateUser({password});
+    if (error) throw error;
+    currentUser = data.user;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    message('inviteSetupMessage','Password created. Opening your school workspace...');
+    await initialiseWorkspace();
+  } catch(error) {
+    console.error('Invitation account setup failed:',error);
+    message('inviteSetupMessage','Account setup could not be completed: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Create Password & Continue';
+  }
 });
 
 // ======================================================
@@ -1761,6 +1823,11 @@ async function checkExistingSession() {
   if(data.session) {
 
     currentUser = data.session.user;
+
+    if (invitationFlow) {
+      showInvitationSetup(currentUser);
+      return;
+    }
 
     try {
       await initialiseWorkspace();
