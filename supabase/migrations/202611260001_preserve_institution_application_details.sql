@@ -15,7 +15,7 @@ COMMENT ON COLUMN public.schools.other_institution_type IS
   'Applicant-provided description when institution_type is other.';
 
 -- Keep the institution table's allowlist aligned with the public registration
--- form, including hospitals. Existing institution types remain accepted.
+-- form, including medical facilities. Existing institution types remain accepted.
 ALTER TABLE public.schools
   DROP CONSTRAINT IF EXISTS schools_institution_type_check;
 
@@ -23,7 +23,7 @@ ALTER TABLE public.schools
   ADD CONSTRAINT schools_institution_type_check
   CHECK (institution_type IN (
     'school', 'college', 'university', 'tvet', 'training_centre',
-    'hospital', 'church', 'mosque', 'ngo', 'company', 'association',
+    'medical_facility', 'church', 'mosque', 'ngo', 'company', 'association',
     'cooperative', 'government', 'union', 'other'
   )) NOT VALID;
 
