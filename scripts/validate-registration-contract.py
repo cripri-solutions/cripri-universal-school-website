@@ -1,7 +1,7 @@
 from pathlib import Path
 import re
 
-registration = Path("school-registration-preview.html").read_text(encoding="utf-8")
+registration = Path("school-registration.html").read_text(encoding="utf-8")
 initial = Path("supabase/migrations/202611040001_initial_schema.sql").read_text(encoding="utf-8")
 fields = Path("supabase/migrations/202611250003_institution_application_fields.sql").read_text(encoding="utf-8")
 types = Path("supabase/migrations/202611250004_validate_institution_application_types.sql").read_text(encoding="utf-8")
@@ -37,7 +37,7 @@ assert 'id="other_institution_type" name="other_institution_type" minlength="2" 
 assert "other_institution_type:" in payload.group(1), "Other institution type detail is not submitted."
 assert '<option value="college">College</option>' in select.group(0), "College must be an independent institution type."
 assert '<option value="other">Other Institution</option>' in select.group(0), "Other Institution must be an independent institution type."
-assert '<option value="hospital">Hospital / Health Facility</option>' in select.group(0), "Hospital must be available as an institution type."
+assert '<option value="medical_facility">Medical Facility</option>' in select.group(0), "Hospital must be available as an institution type."
 assert "otherInstitutionType.required = isOther;" in registration, "Other Institution description must be required only for Other."
 assert 'id="schoolCategoryField">' in registration, "Institution category/level field must be available."
 category_select = re.search(r'<select id="school_category".*?</select>', registration, re.S)
@@ -114,7 +114,7 @@ assert "ON CONFLICT (application_id, event_type) DO NOTHING" in notification_tri
 print("Review notification association contract passed: audit-first ordering, exact application/decision mapping, and idempotent insert verified.")
 
 # Institution manager must load, display, and save the details preserved by approval.
-manager = Path("school-website.manager.html").read_text(encoding="utf-8")
+manager = Path("school-website-manager.html").read_text(encoding="utf-8")
 manager_fields = {
     "school_category": "profileCategory",
     "other_institution_type": "profileOtherType",
@@ -189,7 +189,7 @@ for school_only in ("Discover our school", "School calendar", "School gallery", 
 
 # Hard-coded demonstration facilities must not be exposed on public institution websites.
 # Institution-specific facilities and services use the existing content pipeline.
-manager_page = Path("school-website.manager.html").read_text(encoding="utf-8")
+manager_page = Path("school-website-manager.html").read_text(encoding="utf-8")
 assert 'data-page="services"' in manager_page
 assert 'id="servicesList"' in manager_page
 assert 'data-create="facility_service"' in manager_page
@@ -296,7 +296,7 @@ for field, maximum in (
         profile_limits,
         re.I | re.S,
     ), f"Application field limit missing or incorrect: {field}"
-for form_path in ("school-registration.html", "school-registration-preview.html"):
+for form_path in ("school-registration.html",):
     form_source = Path(form_path).read_text(encoding="utf-8")
     for field, maximum in (
         ("country", "100"),
@@ -314,3 +314,15 @@ for form_path in ("school-registration.html", "school-registration-preview.html"
             f"{form_path} must cap {field} at {maximum} characters."
         )
 print("Approval profile length contract passed: public form limits align with application database constraints.")
+
+
+# Canonical routes must point to the universal institution pages; legacy routes redirect.
+canonical_manager = Path("school-website-manager.html").read_text(encoding="utf-8")
+legacy_manager = Path("school-website.manager.html").read_text(encoding="utf-8")
+legacy_registration = Path("school-registration-preview.html").read_text(encoding="utf-8")
+assert ".from('school_memberships')" in canonical_manager, "Manager must use the live school_memberships table."
+assert ".from('institution_memberships')" not in canonical_manager, "Do not reference a membership table absent from the live schema."
+assert "school-website-manager.html" in canonical_manager, "Manager auth redirects must use the canonical route."
+assert "/school-website-manager.html" in legacy_manager, "Legacy manager route must redirect to the canonical manager."
+assert "/school-registration.html" in legacy_registration, "Legacy registration route must redirect to canonical registration."
+print("Canonical route and live membership compatibility checks passed.")
