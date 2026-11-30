@@ -12,7 +12,7 @@ ALTER TABLE public.platform_notifications
   ADD CONSTRAINT platform_notifications_institution_type_check
   CHECK (institution_type IN (
     'school', 'college', 'university', 'tvet', 'training_centre',
-    'hospital', 'church', 'mosque', 'ngo', 'company', 'association',
+    'medical_facility', 'church', 'mosque', 'ngo', 'company', 'association',
     'cooperative', 'government', 'union', 'other'
   )) NOT VALID;
 
@@ -57,7 +57,7 @@ BEGIN
       WHEN 'university' THEN 'university'
       WHEN 'tvet' THEN 'TVET institution'
       WHEN 'training_centre' THEN 'training centre'
-      WHEN 'hospital' THEN 'hospital'
+      WHEN 'medical_facility' THEN 'medical_facility'
       WHEN 'church' THEN 'church'
       WHEN 'mosque' THEN 'mosque'
       WHEN 'union' THEN 'union'
