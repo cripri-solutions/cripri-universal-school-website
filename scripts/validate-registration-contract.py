@@ -326,3 +326,13 @@ assert "school-website-manager.html" in canonical_manager, "Manager auth redirec
 assert "/school-website-manager.html" in legacy_manager, "Legacy manager route must redirect to the canonical manager."
 assert "/school-registration.html" in legacy_registration, "Legacy registration route must redirect to canonical registration."
 print("Canonical route and live membership compatibility checks passed.")
+
+
+# Super Admin provisioning must support the universal institution administrator role.
+admin_management = Path("supabase/functions/school-admin-management/index.ts").read_text(encoding="utf-8")
+super_admin = Path("super-admin-dashboard.html").read_text(encoding="utf-8")
+assert '["institution_admin", "school_admin", "content_editor"]' in admin_management, "Institution administrator role is not accepted by the protected management function."
+assert 'value="institution_admin"' in super_admin, "Super Admin must be able to invite an institution administrator."
+assert "institution_admin','school_admin','content_editor" in super_admin, "Super Admin role changes must preserve the institution administrator role."
+assert 'https://criprisolutions.co.ke/school-website-manager.html' in admin_management, "Administrator invitations must use the canonical manager URL."
+print("Institution administrator provisioning contract passed.")
