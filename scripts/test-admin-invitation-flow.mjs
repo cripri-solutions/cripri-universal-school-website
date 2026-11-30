@@ -30,21 +30,23 @@ test("membership and preparation audit must succeed before email is sent", () =>
   assert.ok(sendEmail > auditWrite);
 });
 
-test("membership failure and audit failure prevent email delivery and attempt cleanup", () => {
+test("existing Auth accounts are rejected and never deleted during rollback", () => {
+  const accountLookup = invite.indexOf("admin.auth.admin.listUsers");
+  const existingAccountGuard = invite.indexOf("if (existingAccount)");
+  const linkGeneration = invite.indexOf("admin.auth.admin.generateLink");
   const membershipFailure = invite.indexOf("if (membershipError)");
-  const membershipCleanup = invite.indexOf("admin.auth.admin.deleteUser(targetId)", membershipFailure);
   const auditFailure = invite.indexOf("if (auditError)");
-  const auditMembershipCleanup = invite.indexOf(".delete().eq(\"school_id\", schoolId).eq(\"user_id\", targetId)", auditFailure);
-  const auditUserCleanup = invite.indexOf("admin.auth.admin.deleteUser(targetId)", auditFailure);
+  const membershipRollback = invite.indexOf('.delete().eq("school_id", schoolId).eq("user_id", targetId)', auditFailure);
   const sendEmail = invite.indexOf('fetch("https://api.resend.com/emails"');
-  assert.ok(membershipFailure >= 0 && membershipCleanup > membershipFailure);
-  assert.ok(auditFailure > membershipCleanup);
-  assert.ok(auditMembershipCleanup > auditFailure);
-  assert.ok(auditUserCleanup > auditMembershipCleanup);
-  assert.ok(sendEmail > auditUserCleanup);
-  assert.ok(sendEmail > auditUserCleanup, "email send must occur only after cleanup gates");
+  assert.ok(accountLookup >= 0);
+  assert.ok(existingAccountGuard > accountLookup);
+  assert.ok(linkGeneration > existingAccountGuard);
+  assert.ok(membershipFailure > linkGeneration);
+  assert.ok(auditFailure > membershipFailure);
+  assert.ok(membershipRollback > auditFailure);
+  assert.ok(sendEmail > membershipRollback);
+  assert.doesNotMatch(invite, /admin\\.auth\\.admin\\.deleteUser/);
 });
-
 test("email delivery uncertainty is not reported as success", () => {
   assert.match(invite, /email_delivery: "unknown"/);
   assert.match(invite, /email_delivery: "failed"/);
