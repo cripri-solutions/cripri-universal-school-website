@@ -47,6 +47,8 @@ The following checks were performed without retaining test data:
 
 The Supabase Edge Function `send-school-notification` was deployed as version 8. It now uses a deterministic Resend idempotency key, an atomic claim, stale-claim recovery and claim-owner finalization. JWT verification remains enabled. No test email was sent.
 
+The Supabase Edge Function `school-admin-management` was deployed as version 6. It now accepts `institution_admin` alongside the legacy `school_admin` and `content_editor` roles, and sends invitations to the canonical `/school-website-manager.html` route. JWT verification remains enabled. The exact canonical redirect URL still needs confirmation in Supabase Auth's allowed redirect URL list before a real invitation is issued.
+
 ## Security advisor review
 
 The Supabase security advisor no longer reports the `security_definer_view` error for `public_institution_profiles`.
