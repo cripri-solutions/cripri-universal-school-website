@@ -33,12 +33,12 @@ Deno.serve(async (req: Request) => {
     const action = String(body.action || "");
     const schoolId = String(body.school_id || "");
     const role = String(body.role || "");
-    if (!schoolId || !["school_admin", "content_editor"].includes(role))
-      return reply({ error: "A school and valid role are required." }, 400);
+    if (!schoolId || !["institution_admin", "school_admin", "content_editor"].includes(role))
+      return reply({ error: "An institution and valid role are required." }, 400);
 
     const { data: school, error: schoolError } = await admin.from("schools").select("id,name,status").eq("id", schoolId).maybeSingle();
     if (schoolError || !school) return reply({ error: "School not found." }, 404);
-    if (school.status !== "active") return reply({ error: "Only active schools can receive administrator memberships." }, 409);
+    if (school.status !== "active") return reply({ error: "Only active institutions can receive administrator memberships." }, 409);
 
     if (action === "invite") {
       const email = String(body.email || "").trim().toLowerCase();
@@ -58,14 +58,14 @@ Deno.serve(async (req: Request) => {
         action: "invited", role, target_email: email
       });
       if (auditError) console.error("Audit insert failed:", auditError);
-      return reply({ success: true, message: "Invitation sent and school membership recorded.", email });
+      return reply({ success: true, message: "Invitation sent and institution membership recorded.", email });
     }
 
     const userId = String(body.user_id || "");
     if (!userId) return reply({ error: "User ID is required." }, 400);
     const { data: membership, error: membershipReadError } = await admin.from("school_memberships")
       .select("id,role").eq("school_id", schoolId).eq("user_id", userId).maybeSingle();
-    if (membershipReadError || !membership) return reply({ error: "School membership not found." }, 404);
+    if (membershipReadError || !membership) return reply({ error: "Institution membership not found." }, 404);
 
     if (action === "change_role") {
       const { error } = await admin.from("school_memberships").update({ role }).eq("id", membership.id);
@@ -77,7 +77,7 @@ Deno.serve(async (req: Request) => {
       const { error } = await admin.from("school_memberships").delete().eq("id", membership.id);
       if (error) return reply({ error: error.message }, 400);
       await admin.from("school_admin_audit").insert({ school_id: schoolId, target_user_id: userId, actor_user_id: userData.user.id, action: "removed", role: membership.role });
-      return reply({ success: true, message: "School membership removed. The Auth account remains intact." });
+      return reply({ success: true, message: "Institution membership removed. The Auth account remains intact." });
     }
     return reply({ error: "Unsupported action." }, 400);
   } catch (error) {
