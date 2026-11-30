@@ -49,8 +49,32 @@ Deno.serve(async (req: Request) => {
       if (!resendKey || !fromEmail)
         return reply({ error: "Invitation email service is not configured. No invitation was created." }, 500);
 
-      // Generate the invitation without sending it. This creates the unconfirmed Auth user
-      // and gives us its ID so membership and audit records can be written first.
+      // Fail closed for existing accounts. Never run invite generation against an
+      // existing Auth user, and never delete Auth users as part of rollback.
+      let existingAccount = false;
+      let page = 1;
+      const perPage = 1000;
+      while (page <= 100) {
+        const { data: usersPage, error: usersError } = await admin.auth.admin.listUsers({ page, perPage });
+        if (usersError) return reply({ error: "Could not safely verify whether this email already has an Auth account. No invitation was created." }, 503);
+        const users = usersPage?.users || [];
+        if (users.some((user) => (user.email || "").trim().toLowerCase() === email)) {
+          existingAccount = true;
+          break;
+        }
+        if (users.length < perPage) break;
+        page += 1;
+      }
+      if (!existingAccount && page > 100)
+        return reply({ error: "Auth account lookup reached its safety limit. No invitation was created." }, 503);
+      if (existingAccount)
+        return reply({
+          error: "This email already has a CRIPRI Auth account. No invitation was sent. Use the existing-user membership workflow instead.",
+          existing_account: true,
+          email,
+        }, 409);
+
+      // Generate the invitation only after confirming that the email is not already registered.
       const { data: generated, error: generateError } = await admin.auth.admin.generateLink({
         type: "invite",
         email,
@@ -68,9 +92,7 @@ Deno.serve(async (req: Request) => {
       const { error: membershipError } = await admin.from("school_memberships")
         .upsert({ school_id: schoolId, user_id: targetId, role }, { onConflict: "school_id,user_id" });
       if (membershipError) {
-        const { error: cleanupError } = await admin.auth.admin.deleteUser(targetId);
-        if (cleanupError) console.error("Failed to clean up Auth user after membership failure:", cleanupError);
-        return reply({ error: "Membership could not be recorded; no invitation email was sent. " + membershipError.message }, 500);
+        return reply({ error: "Membership could not be recorded; no invitation email was sent. The Auth user was left intact for safety. " + membershipError.message }, 500);
       }
 
       const { error: auditError } = await admin.from("school_admin_audit").insert({
@@ -81,9 +103,7 @@ Deno.serve(async (req: Request) => {
         const { error: membershipCleanupError } = await admin.from("school_memberships")
           .delete().eq("school_id", schoolId).eq("user_id", targetId);
         if (membershipCleanupError) console.error("Failed to roll back membership after audit failure:", membershipCleanupError);
-        const { error: userCleanupError } = await admin.auth.admin.deleteUser(targetId);
-        if (userCleanupError) console.error("Failed to roll back Auth user after audit failure:", userCleanupError);
-        return reply({ error: "Audit recording failed; membership was rolled back where possible and no invitation email was sent. " + auditError.message }, 500);
+        return reply({ error: "Audit recording failed; membership was rolled back where possible. The Auth user was left intact for safety, and no invitation email was sent. " + auditError.message }, 500);
       }
 
       const emailPayload = {
