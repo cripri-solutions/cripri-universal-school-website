@@ -8,7 +8,6 @@ WITH (security_barrier = true, security_invoker = false)
 AS
 SELECT
   s.id,
-  s.id AS institution_id,
   s.name,
   s.slug,
   s.institution_type,
@@ -25,7 +24,8 @@ SELECT
   s.contact_email,
   s.school_category,
   s.other_institution_type,
-  s.region
+  s.region,
+  s.id AS institution_id
 FROM public.schools s
 WHERE s.status = 'active';
 
