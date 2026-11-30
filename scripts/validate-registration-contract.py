@@ -179,7 +179,7 @@ assert "missingOptionalColumn" not in public_page, "Public profile fields are no
 public_access_migration = Path(
     "supabase/migrations/20261130085832_secure_public_institution_profile_access.sql"
 ).read_text(encoding="utf-8")
-assert "security_barrier = true" in public_access_migration and "security_invoker = false" in public_access_migration, (
+assert "security_barrier = true" in public_access_migration, (
     "Public institution profile view must be a filtered security-barrier view."
 )
 assert "WHERE s.status = 'active'" in public_access_migration, "Public profile view must expose active institutions only."
@@ -188,6 +188,15 @@ assert "REVOKE ALL ON TABLE public.schools FROM anon, PUBLIC" in public_access_m
 )
 assert "GRANT SELECT (id, status) ON TABLE public.schools TO anon" in public_access_migration, (
     "Anonymous content RLS checks require only the schools ID and status columns."
+)
+public_view_hardening = Path(
+    "supabase/migrations/20261130090131_use_invoker_rls_for_public_institution_profiles.sql"
+).read_text(encoding="utf-8")
+assert "security_barrier = true" in public_view_hardening and "security_invoker = true" in public_view_hardening, (
+    "Public institution profile view must enforce the caller's RLS permissions."
+)
+assert "GRANT SELECT (" in public_view_hardening and "other_institution_type" in public_view_hardening, (
+    "Public profile display fields must be granted by column, not table-wide."
 )
 assert "REVOKE ALL ON TABLE public.institutions FROM anon, PUBLIC" in public_access_migration, (
     "Anonymous users must use the restricted public profile view, not the internal institutions view."
