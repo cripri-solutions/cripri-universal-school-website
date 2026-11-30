@@ -55,3 +55,18 @@ This is a source-recovery finding, not evidence of live database corruption. Git
 ## Explicit non-actions
 
 No schema or data was changed. No migration was applied. No backup was exported. No project was branched, restored, upgraded, or deployed.
+
+
+## Read-only recheck — 30 November 2026
+
+A fresh read-only query of the live Supabase migration ledger returned **23 applied records**. The additional row since the 28 November snapshot is:
+
+| 23 | 20261129052032 | secure_public_institution_profiles_view_with_invoker_rls |
+
+The feature branch's tracked migration directory still does not contain a source file with this live version/name. This addendum records the observed ledger metadata only; it does not reconstruct or fabricate the missing SQL.
+
+The 30 November source-file review also confirmed that the live `school_applications` table has the existing `institution_type`, `school_category`, `region`, `contact_person` and `contact_role` fields, but not `other_institution_type`; the live `schools` table has `institution_type`, but does not yet have the additional institution profile fields defined in the feature migrations. These are release dependencies for the universal registration and approval workflow.
+
+Local source archives were created on 30 November for the Android Studio projects and Universal School Website, but they are temporary copies on the same Windows SSD. They are **not** an independent Supabase database export or a tested database restore.
+
+No live SQL, schema, data, Auth configuration, Edge Function, DNS, Worker route or production deployment was changed during this recheck.
