@@ -26,6 +26,9 @@ jobs:
       - name: Test notification email idempotency
         run: node --test supabase/functions/send-school-notification/notification-idempotency.test.mjs
 
+      - name: Test administrator invitation workflow ordering
+        run: node --test scripts/test-admin-invitation-flow.mjs
+
       - name: Validate registration and database contract
         run: python3 scripts/validate-registration-contract.py
 
