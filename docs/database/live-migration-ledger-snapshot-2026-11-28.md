@@ -70,3 +70,24 @@ The 30 November source-file review also confirmed that the live `school_applicat
 Local source archives were created on 30 November for the Android Studio projects and Universal School Website, but they are temporary copies on the same Windows SSD. They are **not** an independent Supabase database export or a tested database restore.
 
 No live SQL, schema, data, Auth configuration, Edge Function, DNS, Worker route or production deployment was changed during this recheck.
+
+
+## 30 November 2026 — production reconciliation and compatibility rollout
+
+Following the read-only review, the following additive migrations were applied to the existing CRIPRI Platform Supabase project:
+
+| Version | Migration | Purpose |
+| --- | --- | --- |
+| 20261130085659 | reconcile_universal_institution_schema | Add missing institution profile fields, align institution-type constraints, preserve application details during approval, write the review audit association before the status-triggered notification, add notification send-claim state, and enable facility/service content type |
+| 20261130085832 | secure_public_institution_profile_access | Add a filtered security-barrier public institution profile view and remove anonymous table-wide access to the schools and institutions relations |
+| 20261130090046 | restore_legacy_public_school_profile_column_access | Preserve compatibility with the currently deployed legacy public school page by granting anonymous access only to the public columns that page renders; internal registration fields remain ungranted |
+
+The public profile view now returns four active institution profiles to the anonymous role. Anonymous access to the schools base table is not table-wide: the role can read only the columns required by the currently deployed legacy school page and the `id`/`status` columns needed by published-content row policies. It cannot read `contact_person`, `contact_role`, or `other_institution_type` directly from the schools relation.
+
+A transaction-scoped anonymous registration smoke test accepted both `medical_facility` and `other` with its required description, then rolled back. No test application rows were retained.
+
+The `send-school-notification` Edge Function was deployed as version 8 with deterministic Resend idempotency keys, atomic notification claiming, stale-claim recovery and claim-owner finalization. JWT verification remains enabled. No test email was sent.
+
+The feature branch public website page now reads from `public_institution_profiles`; the legacy public school page continues to work with the restricted column grants above until the universal frontend release is deployed. The broader feature pull request remains unmerged. No Cloudflare Worker, DNS, custom domain, or Pages production route was changed.
+
+The earlier 28 November non-action statements describe that earlier review and remain historical; the three migrations and Edge Function deployment above are the subsequent 30 November actions.
