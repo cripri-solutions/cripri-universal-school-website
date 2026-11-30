@@ -399,6 +399,6 @@ print("Notification delivery contract passed: atomic claim, stale recovery, fina
 # Preserve the currently deployed legacy school page without exposing internal profile columns.
 legacy_public_access = Path("supabase/migrations/20261130090046_restore_legacy_public_school_profile_column_access.sql").read_text(encoding="utf-8")
 for column in ("id", "name", "slug", "status", "motto", "description", "welcome_message", "physical_address", "county", "country", "contact_phone", "contact_email", "logo_path", "banner_path"):
-    assert re.search(r"\\b" + column + r"\\b", legacy_public_access), f"Legacy public school page column grant missing: {column}"
+    assert re.search(r"\b" + column + r"\b", legacy_public_access), f"Legacy public school page column grant missing: {column}"
 assert "contact_person" not in legacy_public_access and "contact_role" not in legacy_public_access and "other_institution_type" not in legacy_public_access, "Anonymous school profile grants must not expose internal contact or registration fields."
 print("Legacy public page compatibility contract passed: only rendered public fields are granted.")
