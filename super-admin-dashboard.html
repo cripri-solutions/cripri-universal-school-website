@@ -497,6 +497,16 @@ const safe = value =>
 const dateText = value =>
   value ? new Date(value).toLocaleDateString() : '—';
 
+const institutionTypeLabels = {
+  school:'School', college:'College', university:'University',
+  tvet:'TVET / Technical Institute', training_centre:'Training Centre',
+  medical_facility:'Medical Facility', church:'Church', mosque:'Mosque',
+  ngo:'NGO / Non-profit', company:'Company', association:'Association',
+  cooperative:'Cooperative', government:'Government Institution',
+  union:'Union', other:'Other Institution'
+};
+const institutionTypeLabel = value => institutionTypeLabels[value] || 'Institution';
+
 const statusClass = value => {
   const v = String(value || 'unknown').toLowerCase();
 
@@ -633,7 +643,7 @@ async function loadSchools() {
   const body = byId('schoolTableBody');
 
   body.innerHTML =
-    '<tr><td colspan="6" class="empty">Loading institutions...</td></tr>';
+    '<tr><td colspan="8" class="empty">Loading institutions...</td></tr>';
 
   setMessage(
     'schoolsMessage',
@@ -647,7 +657,7 @@ async function loadSchools() {
 
   if (error) {
     body.innerHTML =
-      '<tr><td colspan="7" class="empty">Unable to load school records.</td></tr>';
+      '<tr><td colspan="8" class="empty">Unable to load institution records.</td></tr>';
 
     setMessage(
       'schoolsMessage',
@@ -1013,7 +1023,7 @@ async function loadSchoolApplications() {
   const body = byId('approvalTableBody');
 
   body.innerHTML =
-    '<tr><td colspan="7" class="empty">Loading applications...</td></tr>';
+    '<tr><td colspan="8" class="empty">Loading applications...</td></tr>';
 
   setMessage(
     'approvalMessage',
@@ -1027,7 +1037,7 @@ async function loadSchoolApplications() {
 
   if (error) {
     body.innerHTML =
-      '<tr><td colspan="7" class="empty">Unable to load applications.</td></tr>';
+      '<tr><td colspan="8" class="empty">Unable to load applications.</td></tr>';
 
     setMessage(
       'approvalMessage',
@@ -1118,7 +1128,8 @@ function renderApplications() {
     view.textContent = 'View';
 
     view.onclick = () => alert(
-      'SCHOOL: ' + safe(app.school_name) +
+      'INSTITUTION: ' + safe(app.school_name) +
+      '\nTYPE: ' + institutionTypeLabel(app.institution_type) + (app.other_institution_type ? ' — ' + app.other_institution_type : '') +
       '\nCONTACT: ' + safe(app.contact_person) +
       '\nEMAIL: ' + safe(app.contact_email) +
       '\nPHONE: ' + safe(app.contact_phone) +
@@ -1468,7 +1479,7 @@ function renderSchoolSubscriptions() {
   const body = byId('subscriptionTableBody'); body.replaceChildren();
   if (!currentSubscriptions.length) {
     const tr = document.createElement('tr'), td = document.createElement('td');
-    td.colSpan = 8; td.className = 'empty'; td.textContent = 'No school subscription records yet.';
+    td.colSpan = 8; td.className = 'empty'; td.textContent = 'No institution subscription records yet.';
     tr.appendChild(td); body.appendChild(tr); return;
   }
   currentSubscriptions.forEach(s => {
