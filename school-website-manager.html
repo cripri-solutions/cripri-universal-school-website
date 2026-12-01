@@ -582,7 +582,8 @@ footer {
 <section id="live" class="section">
   <h1>Live Events</h1>
   <p class="muted">Publish live-event updates and streaming information.</p>
-  <button class="primary" data-create="live_update">+ New Live Update</button>
+  <p class="notice">Create a Live Stream item and paste the public YouTube Live URL. Once published, it appears on the institution website with a dedicated joining page and WhatsApp sharing link.</p>
+  <div class="actions"><button class="primary" data-create="live_stream">+ Create Live Stream Event</button><button class="secondary" data-create="live_update">+ New Live Update</button></div>
   <div class="panel" id="liveList"></div>
 </section>
 
@@ -655,8 +656,9 @@ footer {
         </div>
 
         <div>
-          <label>Live Streaming URL</label>
-          <input id="videoUrl" type="url" placeholder="https://">
+          <label>YouTube Live Streaming URL</label>
+          <input id="videoUrl" type="url" placeholder="https://www.youtube.com/live/...">
+          <p class="muted">Use a public YouTube Live URL. The joining page is generated automatically for each saved event.</p>
         </div>
 
         <div>
@@ -1444,6 +1446,16 @@ function renderItems(records,elementId) {
     edit.addEventListener('click',() => editContent(record));
 
     article.append(heading,description,status,edit);
+
+    if(record.content_type === 'live_stream' && record.id && currentSchool && currentSchool.slug) {
+      const join = document.createElement('a');
+      join.href = './live-event.html?slug=' + encodeURIComponent(currentSchool.slug) + '&event=' + encodeURIComponent(record.id);
+      join.textContent = 'Open joining page';
+      join.target = '_blank';
+      join.rel = 'noopener noreferrer';
+      join.style.cssText = 'display:inline-block;margin-left:8px;color:#1769aa;font-weight:bold';
+      article.appendChild(join);
+    }
 
     if(['school_admin','institution_admin'].includes(currentRole)) {
       const remove = document.createElement('button');
