@@ -81,7 +81,7 @@ h2{font-size:clamp(29px,4vw,42px);color:var(--navy);margin:8px 0 12px}.section-l
 <header class="header"><div class="container header-inner">
 <a class="brand" href="#home"><span class="crest" id="crest">S</span><span><span id="schoolName">School name</span><small id="schoolMotto">Welcome to our school</small></span></a>
 <button class="menu" id="menuButton" aria-expanded="false">Menu</button>
-<nav class="nav" id="nav"><a href="#about">About</a><a href="#facilities">Facilities</a><a href="#announcements">News & Notices</a><a href="#events">Events</a><a href="#vacancies">Vacancies</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
+<nav class="nav" id="nav"><a href="#about">About</a><a href="#facilities">Facilities</a><a href="#announcements">News & Notices</a><a href="#events">Events</a><a href="#liveEvents">Live Events</a><a href="#vacancies">Vacancies</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="container hero-copy"><p class="eyebrow">Welcome to <span id="heroName">our school</span></p><h1 id="heroTitle">A place to learn, grow and achieve.</h1><p class="lead" id="heroMotto">A community committed to learning, character and opportunity.</p><a class="btn btn-gold" href="#about">Discover our school</a><a class="btn btn-outline" href="#announcements">Latest updates</a></div></section>
@@ -124,6 +124,7 @@ h2{font-size:clamp(29px,4vw,42px);color:var(--navy);margin:8px 0 12px}.section-l
 
 <section class="content tint" id="announcements"><div class="container"><p class="eyebrow dark">From the school</p><h2>News & announcements</h2><p class="section-lead">Notices and updates published by the school.</p><div class="cards" id="announcementList"><div class="empty">Loading announcements…</div></div></div></section>
 <section class="content" id="events"><div class="container"><p class="eyebrow dark">School calendar</p><h2>Upcoming events</h2><p class="section-lead">Activities and important dates from our school community.</p><div class="cards" id="eventList"><div class="empty">Loading events…</div></div></div></section>
+<section class="content tint hidden" id="liveEvents"><div class="container"><p class="eyebrow dark">Watch from anywhere</p><h2>CRIPRI LIVE EVENTS</h2><p class="section-lead">Watch school livestreams and join important moments online.</p><div class="cards" id="liveEventList"></div></div></section>
 <section class="content tint" id="vacancies"><div class="container"><p class="eyebrow dark">Join our community</p><h2>Vacancies & opportunities</h2><p class="section-lead">Opportunities published by the school.</p><div class="cards" id="vacancyList"><div class="empty">Loading vacancies…</div></div></div></section>
 <section class="content" id="gallery"><div class="container"><p class="eyebrow dark">Our community</p><h2>School gallery</h2><p class="section-lead">Photographs and media shared by the school.</p><div class="cards" id="galleryList"><div class="empty">Loading gallery…</div></div></div></section>
 <section class="content tint" id="contact"><div class="container contact"><div><p class="eyebrow dark">Get in touch</p><h2>Contact our school</h2><p class="section-lead">For enquiries, please use the school's official contact details.</p></div><div class="contact-panel"><div class="contact-row"><strong>School</strong><span id="contactName">—</span></div><div class="contact-row"><strong>Location</strong><span id="contactLocation">Contact the school for location details.</span></div>
@@ -212,6 +213,29 @@ h2{font-size:clamp(29px,4vw,42px);color:var(--navy);margin:8px 0 12px}.section-l
     const rows=records||[];
     render("announcementList",rows.filter(r=>["announcement","live_update","live_stream"].includes(r.content_type)),"News & announcement","No published announcements at the moment.");
     render("eventList",rows.filter(r=>r.content_type==="event"),"School event","No upcoming events have been published yet.");
+    const {data:liveEvents,error:liveEventsError}=await supabase.from("school_live_events")
+      .select("title,description,starts_at,public_token,status")
+      .eq("school_id",school.id)
+      .in("status",["scheduled","live"])
+      .order("starts_at",{ascending:true});
+    if(liveEventsError)throw liveEventsError;
+    const liveSection=$("liveEvents"),liveTarget=$("liveEventList");
+    liveTarget.replaceChildren();
+    if(liveEvents&&liveEvents.length){
+      liveSection.classList.remove("hidden");
+      liveEvents.forEach(ev=>{
+        const card=document.createElement("article");card.className="item";
+        const type=document.createElement("span");type.className="type";type.textContent=ev.status==="live"?"LIVE NOW":"Upcoming livestream";
+        const title=document.createElement("h3");title.textContent=ev.title;
+        const description=document.createElement("p");description.textContent=ev.description||"Join this school event online.";
+        const when=document.createElement("time");when.textContent=date(ev.starts_at);
+        const link=document.createElement("a");link.className="btn btn-gold";
+        link.href=new URL("live-event.html?event="+encodeURIComponent(ev.public_token),location.href).href;
+        link.textContent=ev.status==="live"?"WATCH LIVE":"View event";
+        card.append(type,title,description,when,link);liveTarget.append(card);
+      });
+    }else{liveSection.classList.add("hidden");}
+
     render("vacancyList",rows.filter(r=>r.content_type==="vacancy"),"Opportunity","There are no current vacancies or opportunities.");
     render("galleryList",rows.filter(r=>r.content_type==="gallery"),"Gallery","Gallery items will appear here when published.");
     $("loading").classList.add("hidden");$("site").classList.remove("hidden");
