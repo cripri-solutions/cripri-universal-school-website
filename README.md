@@ -1,58 +1,81 @@
 # CRIPRI Universal School Website
 
-The public landing page for the CRIPRI Universal School Website platform, maintained by CRIPRI Technologies.
+The public entry point for the CRIPRI Universal School Website platform, maintained by CRIPRI Technologies.
 
-## Live preview
+## Public website
 
-https://cripri-solutions.github.io/cripri-universal-school-website/
+- Live landing page: https://cripri-solutions.github.io/cripri-universal-school-website/
+- Institution application: https://cripri-solutions.github.io/cripri-universal-school-website/register-institution.html
+- Source repository: https://github.com/cripri-solutions/cripri-universal-school-website
 
-## What this repository currently contains
+## Current implementation status
 
-- `index.html` — CRIPRI platform landing page with a direct link to the live institution application form.
-- `register-institution.html` — live multi-institution application form connected to the CRIPRI Platform Supabase project's `public.school_applications` table.
-- `style.css` — responsive visual design shared by the public pages.
-- `school-registration-preview.html` — demonstration of the proposed school application form; it is disabled and does not submit or store data.
-- `portal-preview.html` — sample school administrator workspace; it has no login or database.
-- `registration-review-preview.html` — fictional sample of CRIPRI's manual application review process; it is not a live staff console.
-- `script.js` — reusable settings-driven school homepage script retained as a starter for future individual school sites.
-- `firestore.rules` and `firebase.json` — an initial security-rules draft and Firebase configuration; not deployed.
-- `docs/backend-security-plan.md` — proposed backend structure and security boundaries.
+This repository contains a public static website, a Supabase-connected institution application form, and several interface previews. These parts have different levels of functionality and must not be presented as one fully completed production platform.
 
-## Current hosting
+| Area | Current status |
+|---|---|
+| Public landing page | Published on GitHub Pages |
+| Institution application form | Front-end form configured to insert institution applications into the CRIPRI Platform Supabase project's `public.school_applications` table |
+| Application review / approval | Not confirmed as a live, secured workflow |
+| Super Admin console | Preview/interface files exist; production workflow is not certified |
+| Administrator invitation and account provisioning | Not certified end to end |
+| School website content management | Preview/interface files exist; production workflow is not certified |
+| School-by-school data isolation | Supabase policies are present in the baseline migration; production policy coverage and cross-school isolation still require tests |
+| Subscription and payment processing | Not certified for production |
 
-The public static pages are hosted on GitHub Pages. Firebase is not currently connected. No existing CRIPRI Firebase project is used or modified.
+A successful GitHub Pages deployment confirms that the static site was published. It does not prove that Supabase submissions, approvals, invitations, permissions, billing or school content management work correctly.
 
-## Important functionality boundary
+## Repository contents
 
-This is currently a public website and set of interface previews. It does **not** yet:
-- collect or transmit school applications;
-- create school accounts or administrator logins automatically;
-- approve or reject applications;
-- generate school IDs;
-- save or publish school content from a dashboard;
-- publish school content from a dashboard;
+- `index.html` — public platform landing page.
+- `register-institution.html` — institution application form using the Supabase JavaScript client and the project's publishable key.
+- `style.css` — shared responsive styles.
+- `supabase/migrations/` — versioned baseline database schema and row-level security policies.
+- `super-admin-preview.html`, `registration-review-preview.html`, `portal-preview.html` and other `*-preview.html` files — interface demonstrations; treat them as previews unless their backend integration is independently verified.
+- `school-website.manager.html` and related school pages — school website/interface implementation files requiring end-to-end verification before production use.
+- `docs/backend-security-plan.md` — current backend security boundaries and outstanding verification work.
+- `firestore.rules` and `firebase.json` — legacy Firebase draft/configuration files; Supabase is the selected backend for this platform. Do not deploy these Firebase files as part of this release without a separate approved decision.
 
-Do not enter passwords, student information or confidential information into the application form. The registration form collects institution and authorised-contact details only. Review/dashboard pages may still contain illustrative preview content.
+## Hosting and architecture
 
-## Planned school onboarding
+- Public static pages are hosted on GitHub Pages.
+- Supabase is the selected shared backend for the CRIPRI platform.
+- Cloudflare may be used for domain and school-site routing as the approved architecture is implemented and tested.
+- Keep the existing CRIPRI Platform Supabase project. Do not create a replacement project or change unrelated CRIPRI applications.
+- Do not enable paid infrastructure, upgrade billing plans, or introduce paid services without explicit approval.
 
-1. An institution submits an application through `register-institution.html`.
-2. The application is stored as `PENDING_REVIEW`.
-3. CRIPRI verifies the school and its authorised representative.
-4. An authorised CRIPRI reviewer records approval or rejection.
-5. Only after approval does a trusted process create the school identity and provision administrator access.
+## Institution application data
 
-No school should be automatically activated simply because it submits an application.
+The registration page currently attempts to insert institution and authorised-contact details into `public.school_applications` using the Supabase browser client. The publishable key is intended for browser use; database security must be enforced by row-level security.
 
-## Hosting and cost approach
+Before treating application intake as production-ready, verify that the live table contains every field submitted by the form and that its RLS policy:
+- permits only the intended pending application insert;
+- prevents anonymous visitors from reading, changing, approving or deleting applications;
+- rejects forged status/reviewer fields and invalid values;
+- is protected against spam and automated abuse.
 
-- Keep public static website hosting on GitHub Pages.
-- The CRIPRI Platform Supabase project currently stores institution applications; retain the existing project and its row-level security policies.
-- Do not enable billing, upgrade to Blaze, enable Cloud Build or deploy paid services without explicit approval.
-- Secure role assignment and school activation must not be implemented in untrusted browser code. Any backend design must be tested before real applications are accepted.
+The checked-in initial migration is a baseline, not proof of the current live Supabase schema. In particular, compare the form payload with the deployed table columns before further live submissions. Never place a Supabase service-role key in browser code or this repository.
 
-## Individual school websites
+Do not submit passwords, student records, learner photographs, health information or other sensitive personal information through the public application form.
 
-The `script.js` and existing school-page styling provide a starting point for future individual school websites. Each school site should use its own approved public content and approved photographs. Do not publish identifiable learner photographs without the school's appropriate permissions and consent.
+## Required production workflow
+
+1. An institution submits an application.
+2. The application is stored with a pending status and is visible only to authorised CRIPRI reviewers.
+3. An authorised reviewer verifies the institution and records an approval or rejection through a trusted, audited process.
+4. Only after approval does trusted server-side logic create or activate the school record.
+5. A verified school administrator is invited and assigned the correct school membership and role.
+6. The administrator can manage only that school's permitted public website content.
+7. Subscription state and payment records are reconciled through a separately verified payment workflow.
+
+Never allow a browser client to approve applications, create privileged memberships, assign roles, or activate schools by writing directly to protected tables.
+
+## Release discipline
+
+- Preserve the approved v1.0 architecture and existing project data.
+- Make small, reviewable changes and test each workflow.
+- Keep preview pages clearly labelled as previews.
+- Verify database policies and cross-school isolation before onboarding real institutions.
+- Do not claim production readiness until the complete registration-to-administrator workflow and security tests pass.
 
 Built by CRIPRI Technologies.
