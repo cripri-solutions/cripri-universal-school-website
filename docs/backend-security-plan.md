@@ -1,82 +1,78 @@
-# CRIPRI Universal School Website — backend security plan
+# CRIPRI Universal School Website — backend security and release plan
 
-## Purpose and boundaries
+## Architecture decision
 
-This repository is the public website template and the reviewed starting point for a future school portal. The current GitHub Pages site is static. It does not authenticate users, process applications, or store school records.
+The approved platform architecture uses one central CRIPRI platform with a shared Supabase backend, strict per-school data isolation, independently managed school websites, GitHub as the source repository, and Cloudflare for domain and routing services where configured.
 
-The proposed backend is a **separate Firebase project dedicated to the website platform**. Do not reuse or change Firebase projects used by CRIPRI School Manager, Staff Manager, Student Biometric, or License Manager.
+Preserve this architecture. Do not introduce a replacement Firebase backend or change unrelated CRIPRI applications. The repository's `firestore.rules` and `firebase.json` files are legacy draft material and are not the selected production backend for this platform.
 
-## Proposed Firestore collections
+## Current implementation boundary
 
-### `schoolApplications/{applicationId}`
+- Public static pages are hosted on GitHub Pages.
+- `register-institution.html` uses the Supabase browser client and a publishable key to submit to `public.school_applications`.
+- The checked-in SQL migration is a baseline schema. It does not prove that the live Supabase project has the same columns or policies.
+- Super Admin, review, invitation, school content management, routing and payment workflows must each be verified against the live backend before being called production-ready.
+- A successful static-site deployment is not evidence that backend workflows or security controls pass.
 
-A registration request submitted by an authenticated applicant. Suggested fields:
+## Data and access boundaries
 
-- `applicantUid`: Firebase Authentication UID of the applicant
-- `schoolName`, `schoolCategory`, `country`, `region`
-- `officialEmail`, `officialPhone`, `address`
-- `contactName`, `contactRole`
-- `status`: initially `PENDING_REVIEW`
-- `submittedAt`: server timestamp
+### Institution applications
 
-Only a trusted CRIPRI reviewer may read application records or make an approval decision. Do not expose an application queue on the public website.
+The public form may submit institution and authorised-contact information. Anonymous users must not be able to read, list, update, approve or delete application records. A public insert policy must constrain inserted rows to the pending state and prevent clients from supplying reviewer metadata or privileged fields.
 
-### `schools/{schoolId}`
+The deployed `school_applications` table must be reconciled with the exact payload in `register-institution.html`. The form currently sends institution type, other institution type, school category, contact role, country, region, physical address, requested slug, message and pending status in addition to the core institution/contact fields. The baseline migration in this repository does not define every one of those columns. Confirm the live schema and apply a reviewed migration if necessary; do not assume a browser submission is valid merely because the form code exists.
 
-A school record created by a trusted CRIPRI process only. Suggested fields:
+### Schools
 
-- `schoolId`: immutable unique identifier matching the document ID
-- `officialName`
-- `status`: `PENDING_SETUP`, `ACTIVE`, `SUSPENDED`, or `REJECTED`
-- `publicProfileEnabled`
-- `createdAt`, `approvedAt`, `approvedBy`
+Only trusted CRIPRI server-side operations may create, activate, suspend or change school identity records. School IDs and slugs must be unique and immutable after assignment unless an authorised audited process explicitly permits a change.
 
-The school ID must never be supplied or changed by a school administrator. Generate it after approval in trusted server-side code and check for uniqueness.
+Public visitors may read only approved public information for active schools. Private configuration and operational records must not be exposed through public queries.
 
-### `schools/{schoolId}/siteContent/{contentId}`
+### Memberships and roles
 
-Approved public website content such as the school's public profile, announcements and events. Only authorised members of that same active school may edit it. Public reads are allowed only for active schools and only for this public-content collection.
+School membership and role assignment must be controlled by trusted server-side logic. Users must not be able to add themselves to a school, change their school ID, promote their role, or access another school's membership records.
 
-### `schools/{schoolId}/members/{uid}`
+Platform-level reviewer privileges must be separate from school administrator privileges. Invitation acceptance must verify the intended recipient and bind the resulting account to the correct school and role.
 
-School membership metadata. Membership and role assignment are provisioned by trusted CRIPRI processes, not by users editing their own records.
+### School content
 
-### `users/{uid}`
+A signed-in school administrator or content editor may manage only the content belonging to their own active school, and only within the permissions assigned to that role. Public reads must expose only content explicitly marked as published for an active school.
 
-Basic account metadata. School assignment and role claims are issued by trusted server-side processes. A user must never be able to promote themselves to school administrator or platform reviewer.
+### Sensitive information
 
-### `schools/{schoolId}/privateData/{document}`
+This platform is for public institutional website content. Do not place student records, staff records, attendance, biometrics, health information, passwords or other sensitive records in public website tables or storage buckets. Any future handling of such data requires a separate approved design and security review.
 
-Reserved for future confidential records. It is explicitly denied in the initial rules until a separate design, role model, validation plan and tests are approved.
+## Required Supabase controls
 
-## Approval workflow
+1. Enable row-level security on every table exposed through the Data API.
+2. Revoke broad default grants and grant only the minimum required operations.
+3. Keep the service-role key exclusively in trusted server-side secrets. Never place it in HTML, JavaScript, GitHub, or a public build.
+4. Restrict application inserts to the intended pending state; deny public reads and updates.
+5. Protect school creation, application decisions, membership provisioning, role changes and suspension behind trusted server-side functions.
+6. Add audit records for reviewer decisions, invitations, membership changes and school status changes.
+7. Validate and rate-limit public submissions; add duplicate handling and abuse protection.
+8. Apply storage policies so each school can manage only its own approved assets.
+9. Test cross-school access attempts for both reads and writes.
 
-1. Applicant signs in and submits an application.
-2. Application is stored as `PENDING_REVIEW`.
-3. A CRIPRI reviewer verifies the school and authorised representative outside the public client.
-4. The reviewer records approval or rejection, reviewer UID, timestamp and reason in a controlled workflow.
-5. On approval, trusted server-side code creates the school document, assigns a unique immutable School ID and provisions the initial administrator.
-6. The administrator receives access only after their identity is verified and their account is assigned the correct school ID and role.
-7. Suspension disables school access through the school status check.
+## Production verification checklist
 
-## Security model
+- [ ] Compare every registration form payload field with the live `school_applications` schema.
+- [ ] Confirm anonymous submission works only for valid pending applications.
+- [ ] Confirm anonymous users cannot read or alter applications.
+- [ ] Confirm only authorised Super Admins can review and decide applications.
+- [ ] Confirm approval creates/activates the correct school exactly once.
+- [ ] Confirm invitation delivery, acceptance, password setup and login end to end.
+- [ ] Confirm membership and role assignment cannot be forged by a browser client.
+- [ ] Confirm School A cannot read or modify School B's content, membership or private records.
+- [ ] Confirm unpublished content is not publicly visible.
+- [ ] Confirm suspended schools and revoked users lose access.
+- [ ] Confirm payment status cannot be self-declared by a school administrator.
+- [ ] Confirm public pages and all redirects work on mobile devices.
 
-- Default deny: every collection not explicitly allowed is inaccessible.
-- Platform reviewer authority uses a trusted Firebase Authentication custom claim: `platformAdmin: true`.
-- School access uses trusted custom claims: `schoolId` and `role`.
-- Supported initial website-editing roles: `SCHOOL_ADMIN` and `WEBSITE_EDITOR`.
-- Custom claims must be set only by trusted server-side code using the Firebase Admin SDK. Never set them from browser JavaScript.
-- School membership and role documents are not client-writable.
-- School status is checked before school member access.
-- Private student, staff, parent, attendance, payment and biometric data are out of scope and denied by these initial rules.
-- Never put service-account JSON, private keys, passwords, student information or other secrets in this public GitHub repository.
+## Cost and change control
 
-## Important deployment warning
+Retain the existing Supabase project and current approved hosting approach. Do not enable paid infrastructure, upgrade billing, or add paid services without explicit approval. Do not run destructive schema changes or delete legacy files during cleanup without confirming their references and deployment impact.
 
-These rules are a conservative starting point, not a complete production backend. They must be tested in the Firebase Emulator Suite or an equivalent isolated test project before deployment. The initial rules deliberately deny private records and client-side approval decisions.
+## Release rule
 
-No Firebase project has been connected or changed by adding these files. Do not deploy until the dedicated website Firebase project ID is confirmed and the rules have been tested.
-
-## Cost-conscious deployment approach
-
-Use a dedicated Firebase project and check the current Firebase plan limits for the exact products required. Firestore and Authentication may be usable on the no-cost Spark plan within its quotas; do not enable billing, Cloud Build, paid extensions, or other paid Google Cloud services without an explicit decision. Hosting the static public website on GitHub Pages remains separate.
+The platform is not production-certified until the complete institution-application → Super Admin review → school activation → administrator invitation → school login → isolated content-management flow passes on the live environment, with security tests and audit evidence. Until then, label incomplete interfaces as previews and describe the application form accurately as connected but subject to live schema/RLS verification.
