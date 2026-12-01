@@ -81,7 +81,7 @@ h2{font-size:clamp(29px,4vw,42px);color:var(--navy);margin:8px 0 12px}.section-l
 <header class="header"><div class="container header-inner">
 <a class="brand" href="#home"><span class="crest" id="crest">S</span><span><span id="schoolName">Institution name</span><small id="schoolMotto">Welcome</small></span></a>
 <button class="menu" id="menuButton" aria-expanded="false">Menu</button>
-<nav class="nav" id="nav"><a href="#about">About</a><a href="#facilities">Facilities</a><a href="#announcements">News & Notices</a><a href="#events">Events</a><a href="#vacancies">Vacancies</a><a href="#gallery">Gallery</a><a href="#services">Facilities & Services</a><a href="#contact">Contact</a></nav>
+<nav class="nav" id="nav"><a href="#about">About</a><a href="#facilities">Facilities</a><a href="#live-events">Live Events</a><a href="#announcements">News & Notices</a><a href="#events">Events</a><a href="#vacancies">Vacancies</a><a href="#gallery">Gallery</a><a href="#services">Facilities & Services</a><a href="#contact">Contact</a></nav>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="container hero-copy"><p class="eyebrow">Welcome to <span id="heroName">our institution</span></p><h1 id="heroTitle">A place to learn, grow and achieve.</h1><p class="lead" id="heroMotto">A community committed to learning, character and opportunity.</p><a class="btn btn-gold" href="#about">Discover our institution</a><a class="btn btn-outline" href="#announcements">Latest updates</a></div></section>
@@ -115,6 +115,7 @@ h2{font-size:clamp(29px,4vw,42px);color:var(--navy);margin:8px 0 12px}.section-l
   </div>
 </section>
 
+<section class="content tint" id="live-events"><div class="container"><p class="eyebrow dark">Join our community</p><h2>Live events</h2><p class="section-lead">Watch live broadcasts and institution events published by this institution.</p><div class="cards" id="liveEventList"><div class="empty">Loading live events…</div></div></div></section>
 <section class="content tint" id="announcements"><div class="container"><p class="eyebrow dark">From our institution</p><h2>News & announcements</h2><p class="section-lead">Notices and updates published by this institution.</p><div class="cards" id="announcementList"><div class="empty">Loading announcements…</div></div></div></section>
 <section class="content" id="events"><div class="container"><p class="eyebrow dark">Institution calendar</p><h2>Upcoming events</h2><p class="section-lead">Activities and important dates from our community.</p><div class="cards" id="eventList"><div class="empty">Loading events…</div></div></div></section>
 <section class="content tint" id="vacancies"><div class="container"><p class="eyebrow dark">Join our community</p><h2>Vacancies & opportunities</h2><p class="section-lead">Opportunities published by this institution.</p><div class="cards" id="vacancyList"><div class="empty">Loading vacancies…</div></div></div></section>
@@ -177,7 +178,8 @@ h2{font-size:clamp(29px,4vw,42px);color:var(--navy);margin:8px 0 12px}.section-l
       if(r.application_deadline){const d=document.createElement("p");d.textContent="Application deadline: "+r.application_deadline;card.append(d);}
       if(r.application_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.application_email)){const a=document.createElement("a");a.href="mailto:"+r.application_email;a.textContent="Apply by email";a.className="more";card.append(a);}
       if(r.application_url && /^https:\/\//i.test(r.application_url)){const a=document.createElement("a");a.href=r.application_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Application details";card.append(a);}
-      if(r.video_url && /^https:\/\//i.test(r.video_url)){const a=document.createElement("a");a.href=r.video_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Watch video";card.append(a);}
+      if(r.content_type==="live_stream" && r.content_id){const a=document.createElement("a");a.href="./live-event.html?slug="+encodeURIComponent(school.slug)+"&event="+encodeURIComponent(r.content_id);a.textContent="Join Live Event";a.className="more";card.append(a);}
+      else if(r.video_url && /^https:\/\//i.test(r.video_url)){const a=document.createElement("a");a.href=r.video_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Watch video";card.append(a);}
       target.append(card);
     });
   }
@@ -245,7 +247,8 @@ h2{font-size:clamp(29px,4vw,42px);color:var(--navy);margin:8px 0 12px}.section-l
     const {data:records,error}=await supabase.from("institution_content_items").select("content_id,content_type,title,summary,body,venue,event_start_at,application_deadline,application_email,application_url,video_url,media_path,status,publish_at,created_at").eq("institution_id",school.institution_id).or("and(status.eq.published,or(publish_at.is.null,publish_at.lte."+new Date().toISOString()+")),and(status.eq.scheduled,publish_at.not.is.null,publish_at.lte."+new Date().toISOString()+")").order("created_at",{ascending:false});
     if(error)throw error;
     const rows=records||[];
-    render("announcementList",rows.filter(r=>["announcement","live_update","live_stream"].includes(r.content_type)),"News & updates","No published updates at the moment.");
+    render("announcementList",rows.filter(r=>["announcement","live_update"].includes(r.content_type)),"News & updates","No published updates at the moment.");
+    render("liveEventList",rows.filter(r=>r.content_type==="live_stream"),"Live event","No live events have been published yet.");
     render("eventList",rows.filter(r=>r.content_type==="event"),"Event","No upcoming events have been published yet.");
     render("vacancyList",rows.filter(r=>r.content_type==="vacancy"),"Opportunities","There are no current opportunities.");
     render("galleryList",rows.filter(r=>r.content_type==="gallery"),"Gallery","Gallery items will appear here when published.");
