@@ -184,7 +184,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
     if(facilityDisclaimer)facilityDisclaimer.remove();
   }else if(telwaCampusConcept){telwaCampusConcept.remove();}
   const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const text=(id,value)=>$(id).textContent=value;
+  const text=(id,value)=>{const el=$(id);if(el)el.textContent=value;else console.warn("Optional public page element missing:",id);};
   function fail(title,message){$("loading").classList.add("hidden");$("site").classList.add("hidden");text("errorTitle",title);text("errorText",message);$("error").classList.remove("hidden");}
   function date(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("en-KE",{dateStyle:"medium",timeStyle:"short"}).format(d);}
   function render(id,rows,label,emptyText){
@@ -277,7 +277,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       $("unionServices").hidden=false;
       $("unionJoin").hidden=false;
       text("topDescriptor","Official union branch information, representation and member updates");
-      text("heroName",name);requiredSection("home").querySelector(".eyebrow").firstChild.textContent="Welcome to ";
+      text("heroName",name);const heroEyebrow=requiredSection("home").querySelector(".eyebrow");if(heroEyebrow){const welcomeNode=Array.from(heroEyebrow.childNodes).find(node=>node.nodeType===Node.TEXT_NODE);if(welcomeNode)welcomeNode.textContent="Welcome to ";else heroEyebrow.insertBefore(document.createTextNode("Welcome to "),heroEyebrow.firstChild);}
       text("navAbout","Who we are");$("navFacilities").classList.add("hidden");$("navLeadership").classList.remove("hidden");$("unionLeadership").classList.remove("hidden");
       text("navEvents","Meetings & Events");text("navLive","Live Updates");text("navVacancies","Opportunities");text("navGallery","Branch Gallery");
       text("heroTitle","A connected branch for informed members and collective progress.");
