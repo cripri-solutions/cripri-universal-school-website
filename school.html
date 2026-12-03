@@ -81,7 +81,8 @@ body.union-site{--navy:#102b46;--gold:#d6ad55;--blue:#245b7a;--ink:#1d2b3a;--mut
 .union-site .union-service{background:#fff;border:1px solid #e1e7ed;border-top:4px solid #c69b43;border-radius:12px;padding:24px;box-shadow:0 10px 28px rgba(16,43,70,.06)}
 .union-site .union-service .symbol{font-size:27px}.union-site .union-service h3{color:#102b46;margin:12px 0 8px}.union-site .union-join{background:#102b46;color:#fff;border-radius:16px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .union-site .union-join h2{color:#fff;margin:0 0 8px}.union-site .union-join p{color:#dbe5ef;margin:0;max-width:650px}.union-site .union-join .btn{white-space:nowrap}.union-site .footer{background:#0b2035}
-@media(max-width:760px){.union-site .union-services{grid-template-columns:1fr}.union-site .union-join{display:block;padding:26px}.union-site .union-join .btn{margin-top:18px}}
+.union-site .union-governance{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}.union-site .union-governance article{padding:25px;background:#fff;border:1px solid #e1e7ed;border-radius:12px}.union-site .union-governance h3{margin:0 0 8px;color:#102b46}.union-site .union-governance p{margin:0;color:#657486}.union-site .union-public-note{margin-top:18px;padding:14px 17px;border-left:4px solid #c69b43;background:#f7f4ed;color:#4d5b68;font-size:13px}.union-site .union-services .union-service p{line-height:1.65}.union-site .union-join{box-shadow:0 14px 32px rgba(16,43,70,.12)}
+@media(max-width:760px){.union-site .union-services{grid-template-columns:1fr}.union-site .union-governance{grid-template-columns:1fr}.union-site .union-join{display:block;padding:26px}.union-site .union-join .btn{margin-top:18px}}
 
 /* College and tertiary institution design family */
 body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8}
@@ -103,12 +104,13 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
 <header class="header"><div class="container header-inner">
 <a class="brand" href="#home"><span class="crest" id="crest">S</span><span><span id="schoolName">School name</span><small id="schoolMotto">Welcome to our school</small></span></a>
 <button class="menu" id="menuButton" aria-expanded="false">Menu</button>
-<nav class="nav" id="nav"><a id="navAbout" href="#about">About</a><a id="navFacilities" href="#facilities">Facilities</a><a href="#announcements">News & Notices</a><a id="navEvents" href="#events">Events</a><a id="navLive" href="#liveEvents">Live Events</a><a id="navVacancies" href="#vacancies">Vacancies</a><a id="navGallery" href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
+<nav class="nav" id="nav"><a id="navAbout" href="#about">About</a><a id="navFacilities" href="#facilities">Facilities</a><a id="navLeadership" href="#unionLeadership" class="hidden">Leadership</a><a href="#announcements">News & Notices</a><a id="navEvents" href="#events">Events</a><a id="navLive" href="#liveEvents">Live Events</a><a id="navVacancies" href="#vacancies">Vacancies</a><a id="navGallery" href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
 </div></header>
 <main>
 <section class="hero" id="home"><div class="container hero-copy"><p class="eyebrow">Welcome to <span id="heroName">our school</span></p><h1 id="heroTitle">A place to learn, grow and achieve.</h1><p class="lead" id="heroMotto">A community committed to learning, character and opportunity.</p><a class="btn btn-gold" href="#about">Discover our school</a><a class="btn btn-outline" href="#announcements">Latest updates</a></div></section>
 <section class="content" id="about"><div class="container intro"><div><p class="eyebrow dark">Our school</p><h2 id="aboutTitle">A community where learners thrive.</h2><p class="section-lead" id="aboutLead">Learn more about our school.</p></div><div><p class="intro-copy" id="aboutCopy">Our school is committed to providing a supportive environment for learning, growth and achievement. Please contact the school for further information about its programmes and services.</p><div class="values"><div class="value"><strong>Learning</strong><span>Building knowledge and lifelong skills</span></div><div class="value"><strong>Character</strong><span>Encouraging responsibility and respect</span></div><div class="value"><strong>Community</strong><span>Working together for every learner</span></div></div></div></div></section>
 
+<section class="content tint hidden" id="unionLeadership"><div class="container"><p class="union-kicker">Accountability • Representation • Service</p><h2>Branch leadership & governance</h2><p class="section-lead">Meet the branch leadership and understand how members are represented.</p><div class="union-governance"><article><h3>Branch leadership</h3><p>Official names, roles, portfolios and approved photographs of current branch officials will be published here after confirmation by the branch.</p></article><article><h3>Governance & member representation</h3><p>Branch governance information, member meeting notices and approved committee details will be shared here to keep members informed.</p></article></div><p class="union-public-note">Leadership names and committee appointments are intentionally not guessed or copied from another branch. Contact the branch for the current official list.</p></div></section>
 <section class="content tint" id="facilities">
   <div class="container">
     <p class="eyebrow dark">Our campus and facilities</p>
@@ -274,8 +276,8 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       $("unionJoin").hidden=false;
       text("topDescriptor","Official union branch information, representation and member updates");
       text("heroName",name);$("hero").querySelector(".eyebrow").firstChild.textContent="Welcome to your branch ";
-      text("navAbout","About the branch");$("navFacilities").classList.add("hidden");
-      text("navEvents","Meetings & Events");text("navLive","Live Updates");text("navVacancies","Opportunities");text("navGallery","Union in Action");
+      text("navAbout","About the branch");$("navFacilities").classList.add("hidden");$("navLeadership").classList.remove("hidden");$("unionLeadership").classList.remove("hidden");
+      text("navEvents","Meetings & Events");text("navLive","Live Updates");text("navVacancies","Opportunities");text("navGallery","Branch Gallery");
       text("heroTitle","A stronger voice for members. A stronger union together.");
       $("hero").querySelector(".btn-gold").textContent="Explore member services";$("hero").querySelector(".btn-gold").href="#unionServices";
       $("hero").querySelector(".btn-outline").textContent="Latest union notices";
