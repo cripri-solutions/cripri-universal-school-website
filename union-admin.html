@@ -281,14 +281,14 @@ footer {
 
     <div id="invitationSetupPanel" class="hidden">
       <h2>Complete Your Administrator Account</h2>
-      <p class="muted">Your invitation has been verified. Create a password to activate your school manager account.</p>
+      <p class="muted">Your invitation has been verified. Create a password to activate your branch administrator account.</p>
       <form id="inviteSetupForm">
         <label for="invitePassword">Create Password</label>
         <input id="invitePassword" type="password" autocomplete="new-password" minlength="10" required>
         <label for="invitePasswordConfirm">Confirm Password</label>
         <input id="invitePasswordConfirm" type="password" autocomplete="new-password" minlength="10" required>
         <div class="actions">
-          <button class="primary" id="inviteSetupButton" type="submit">Create Password & Continue</button>
+          <button class="primary" id="inviteSetupButton" type="submit">Create Branch Admin Password & Continue</button>
         </div>
         <p id="inviteSetupMessage" class="message" role="status" aria-live="polite"></p>
       </form>
@@ -303,14 +303,14 @@ footer {
     <h4>KUPPET BRANCH WEBSITE</h4>
 
     <button class="nav active" data-page="dashboard">Dashboard</button>
-    <button class="nav" data-page="profile">School Profile</button>
+    <button class="nav" data-page="profile">Branch Profile</button>
     <button class="nav" data-page="content">All Content</button>
     <button class="nav" data-page="announcements">Announcements</button>
     <button class="nav" data-page="events">Events</button>
     <button class="nav" data-page="vacancies">Vacancies</button>
     <button class="nav" data-page="gallery">Gallery</button>
     <button class="nav" data-page="live">Live Updates</button>
-    <a class="nav" href="live-events-manager.html" style="text-decoration:none">CRIPRI LIVE EVENTS</a>
+    <a class="nav" href="union-live-events-manager.html" style="text-decoration:none">CRIPRI LIVE EVENTS</a>
   </aside>
 
   <main>
@@ -1002,7 +1002,7 @@ $('profileForm').addEventListener('submit',async event => {
   event.preventDefault();
 
   if(currentRole !== 'school_admin') {
-    message('profileMessage','Only the School Admin can update the school profile.');
+    message('profileMessage','Only the Branch Admin can update the school profile.');
     return;
   }
 
@@ -1108,7 +1108,7 @@ async function loadContent() {
 
   message(
     'contentMessage',
-    contentRecords.length + ' school content record(s) loaded.'
+    contentRecords.length + ' branch content record(s) loaded.'
   );
 
 }
@@ -1777,7 +1777,7 @@ $('signOut').addEventListener('click',async () => {
     return;
   }
 
-  window.location.replace('school-website.manager.html');
+  window.location.replace('union-admin.html');
 
 });
 
