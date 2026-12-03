@@ -162,6 +162,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
   const SUPABASE_URL="https://dudrolmymjwphwivrlko.supabase.co";
   const SUPABASE_KEY="sb_publishable_PLYgkSvgd79KTEHKh21o-g_CKgUTRTY";
   const $=id=>document.getElementById(id);
+  const requiredSection=id=>{const el=$(id);if(!el)throw new Error("Missing required page section: #"+id);return el;};
   const params=new URLSearchParams(location.search);
   const querySlug=(params.get("slug")||"").trim().toLowerCase();
   const suffix=".criprisolutions.co.ke";
@@ -256,18 +257,18 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       text("navAbout","About the institution");$("navFacilities").classList.add("hidden");
       text("navEvents","Academic calendar");text("navLive","Live updates");text("navVacancies","Opportunities");text("navGallery","Campus life");
       text("heroTitle","Knowledge, skills and opportunity for every learner.");
-      $("home").querySelector(".btn-gold").textContent="Explore programmes";$("home").querySelector(".btn-gold").href="#collegeProgrammes";
-      $("home").querySelector(".btn-outline").textContent="Admissions & notices";
-      $("about").querySelector(".eyebrow").textContent="About our institution";
+      requiredSection("home").querySelector(".btn-gold").textContent="Explore programmes";requiredSection("home").querySelector(".btn-gold").href="#collegeProgrammes";
+      requiredSection("home").querySelector(".btn-outline").textContent="Admissions & notices";
+      requiredSection("about").querySelector(".eyebrow").textContent="About our institution";
       text("aboutTitle","Building knowledge. Developing skills. Opening opportunities.");
       text("aboutLead",school.welcome_message||"Welcome to our institution. Explore programmes, admissions information and opportunities for learning and professional growth.");
       text("aboutCopy",school.description||"We are committed to quality education, practical skills and lifelong learning. Contact the institution for programme details, admission requirements and current academic information.");
-      $("about").querySelector(".values").innerHTML='<div class="value"><strong>Knowledge</strong><span>Strong academic foundations</span></div><div class="value"><strong>Skills</strong><span>Practical and professional capability</span></div><div class="value"><strong>Opportunity</strong><span>Pathways to future achievement</span></div>';
-      $("contact").querySelector("h2").textContent="Contact the institution";
-      $("contact").querySelector(".section-lead").textContent="For admissions, programmes and general enquiries, use the official contact details below.";
-      $("events").querySelector("h2").textContent="Academic calendar & events";
-      $("vacancies").querySelector("h2").textContent="Careers & opportunities";
-      $("gallery").querySelector("h2").textContent="Campus life";
+      requiredSection("about").querySelector(".values").innerHTML='<div class="value"><strong>Knowledge</strong><span>Strong academic foundations</span></div><div class="value"><strong>Skills</strong><span>Practical and professional capability</span></div><div class="value"><strong>Opportunity</strong><span>Pathways to future achievement</span></div>';
+      requiredSection("contact").querySelector("h2").textContent="Contact the institution";
+      requiredSection("contact").querySelector(".section-lead").textContent="For admissions, programmes and general enquiries, use the official contact details below.";
+      requiredSection("events").querySelector("h2").textContent="Academic calendar & events";
+      requiredSection("vacancies").querySelector("h2").textContent="Careers & opportunities";
+      requiredSection("gallery").querySelector("h2").textContent="Campus life";
       document.title=name+" | Official College Website";
     }
     if(isUnion){
@@ -276,29 +277,29 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       $("unionServices").hidden=false;
       $("unionJoin").hidden=false;
       text("topDescriptor","Official union branch information, representation and member updates");
-      text("heroName",name);$("home").querySelector(".eyebrow").firstChild.textContent="Welcome to your branch ";
+      text("heroName",name);requiredSection("home").querySelector(".eyebrow").firstChild.textContent="Welcome to your branch ";
       text("navAbout","About the branch");$("navFacilities").classList.add("hidden");$("navLeadership").classList.remove("hidden");$("unionLeadership").classList.remove("hidden");
       text("navEvents","Meetings & Events");text("navLive","Live Updates");text("navVacancies","Opportunities");text("navGallery","Branch Gallery");
       text("heroTitle","A stronger voice for members. A stronger union together.");
-      $("home").querySelector(".btn-gold").textContent="Explore member services";$("home").querySelector(".btn-gold").href="#unionServices";
-      $("home").querySelector(".btn-outline").textContent="Latest union notices";
+      requiredSection("home").querySelector(".btn-gold").textContent="Explore member services";requiredSection("home").querySelector(".btn-gold").href="#unionServices";
+      requiredSection("home").querySelector(".btn-outline").textContent="Latest union notices";
       text("aboutTitle","Your branch. Your voice. Our shared strength.");
       text("aboutLead",school.welcome_message||"Welcome to your union branch. Find official information, member updates, meetings and ways to connect with your representatives.");
       text("aboutCopy",school.description||"The branch brings members together, supports their collective interests and provides a channel for communication, representation and member engagement. Contact the branch for current services, membership guidance and official information.");
-      $("about").querySelector(".eyebrow").textContent="About the branch";
-      $("about").querySelector(".values").innerHTML='<div class="value"><strong>Unity</strong><span>Members standing together</span></div><div class="value"><strong>Representation</strong><span>A collective voice for members</span></div><div class="value"><strong>Service</strong><span>Information, support and connection</span></div>';
+      requiredSection("about").querySelector(".eyebrow").textContent="About the branch";
+      requiredSection("about").querySelector(".values").innerHTML='<div class="value"><strong>Unity</strong><span>Members standing together</span></div><div class="value"><strong>Representation</strong><span>A collective voice for members</span></div><div class="value"><strong>Service</strong><span>Information, support and connection</span></div>';
       $("unionContactButton").href=school.contact_email?"mailto:"+school.contact_email:"#contact";
       text("schoolMotto",motto||"Unity • Representation • Service");
       document.title=name+" | Official Union Branch Website";
-      $("contact").querySelector("h2").textContent="Contact your union branch";
-      $("contact").querySelector(".section-lead").textContent="For membership enquiries, representation and branch information, use the official contact details below.";
-      $("announcements").querySelector(".eyebrow").textContent="Branch communications";
-      $("announcements").querySelector("h2").textContent="Union news & official notices";
-      $("announcements").querySelector(".section-lead").textContent="Read notices, updates and information published for members by the branch.";
-      $("events").querySelector(".eyebrow").textContent="Branch calendar";$("events").querySelector("h2").textContent="Meetings & upcoming activities";
-      $("events").querySelector(".section-lead").textContent="Keep track of branch meetings, member forums and upcoming activities.";
-      $("vacancies").querySelector("h2").textContent="Member opportunities";$("vacancies").querySelector(".section-lead").textContent="Opportunities and notices shared with members.";
-      $("gallery").querySelector("h2").textContent="Union in action";$("gallery").querySelector(".section-lead").textContent="Photos and media from branch activities and member events.";
+      requiredSection("contact").querySelector("h2").textContent="Contact your union branch";
+      requiredSection("contact").querySelector(".section-lead").textContent="For membership enquiries, representation and branch information, use the official contact details below.";
+      requiredSection("announcements").querySelector(".eyebrow").textContent="Branch communications";
+      requiredSection("announcements").querySelector("h2").textContent="Union news & official notices";
+      requiredSection("announcements").querySelector(".section-lead").textContent="Read notices, updates and information published for members by the branch.";
+      requiredSection("events").querySelector(".eyebrow").textContent="Branch calendar";requiredSection("events").querySelector("h2").textContent="Meetings & upcoming activities";
+      requiredSection("events").querySelector(".section-lead").textContent="Keep track of branch meetings, member forums and upcoming activities.";
+      requiredSection("vacancies").querySelector("h2").textContent="Member opportunities";requiredSection("vacancies").querySelector(".section-lead").textContent="Opportunities and notices shared with members.";
+      requiredSection("gallery").querySelector("h2").textContent="Union in action";requiredSection("gallery").querySelector(".section-lead").textContent="Photos and media from branch activities and member events.";
     }
 
     // Public branch shell must remain available even when optional content feeds
