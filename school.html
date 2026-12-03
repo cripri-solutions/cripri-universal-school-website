@@ -82,6 +82,17 @@ body.union-site{--navy:#102b46;--gold:#d6ad55;--blue:#245b7a;--ink:#1d2b3a;--mut
 .union-site .union-service .symbol{font-size:27px}.union-site .union-service h3{color:#102b46;margin:12px 0 8px}.union-site .union-join{background:#102b46;color:#fff;border-radius:16px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .union-site .union-join h2{color:#fff;margin:0 0 8px}.union-site .union-join p{color:#dbe5ef;margin:0;max-width:650px}.union-site .union-join .btn{white-space:nowrap}.union-site .footer{background:#0b2035}
 @media(max-width:760px){.union-site .union-services{grid-template-columns:1fr}.union-site .union-join{display:block;padding:26px}.union-site .union-join .btn{margin-top:18px}}
+
+/* College and tertiary institution design family */
+body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8}
+.family-college .hero{min-height:540px;border-bottom-color:#177e89;background:linear-gradient(105deg,rgba(12,39,58,.94),rgba(23,126,137,.68)),linear-gradient(135deg,#163c54,#177e89)}
+.family-college .hero .eyebrow,.family-college .college-kicker{color:#e0b95f}
+.family-college .college-kicker{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800}
+.family-college .college-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.family-college .college-cards article{padding:25px;background:#fff;border:1px solid #dfe8eb;border-radius:12px;box-shadow:0 10px 28px rgba(22,60,84,.07)}
+.family-college .college-cards article span{color:#177e89;font-weight:800;letter-spacing:1px}
+.family-college .college-cards h3{color:#163c54;margin:12px 0 8px}.family-college .college-cards p{color:#657486;margin:0}
+@media(max-width:760px){.family-college .college-cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -133,7 +144,7 @@ body.union-site{--navy:#102b46;--gold:#d6ad55;--blue:#245b7a;--ink:#1d2b3a;--mut
   </div>
 </section>
 
-<section class="content" id="unionServices" hidden><div class="container"><p class="union-kicker">Member-centred representation</p><h2>Stronger together. Better represented.</h2><p class="section-lead">Discover the support, representation and information available through your union branch.</p><div class="union-services"><article class="union-service"><div class="symbol">⚖️</div><h3>Representation & advocacy</h3><p>Information and support on workplace representation, employment matters and members’ collective interests.</p></article><article class="union-service"><div class="symbol">🤝</div><h3>Member welfare & support</h3><p>A point of connection for member concerns, welfare matters and guidance on available support.</p></article><article class="union-service"><div class="symbol">📚</div><h3>Professional development</h3><p>Updates and opportunities relating to professional growth, capacity building and member learning.</p></article><article class="union-service"><div class="symbol">📣</div><h3>News & communications</h3><p>Access official branch notices, important announcements, updates and member information.</p></article><article class="union-service"><div class="symbol">🗓️</div><h3>Meetings & activities</h3><p>Stay informed about branch meetings, member forums, events and scheduled activities.</p></article><article class="union-service"><div class="symbol">🪪</div><h3>Membership enquiries</h3><p>Contact the branch for guidance on membership, member records and the appropriate next steps.</p></article></div></div></section><section class="content tint" id="unionJoin" hidden><div class="container"><div class="union-join"><div><h2>Connected members. A stronger union.</h2><p>Contact the branch for membership enquiries, assistance or further information about union activities and services.</p></div><a class="btn btn-gold" id="unionContactButton" href="#contact">Contact the branch</a></div></div></section><section class="content tint" id="announcements"><div class="container"><p class="eyebrow dark">From the school</p><h2>News & announcements</h2><p class="section-lead">Notices and updates published by the school.</p><div class="cards" id="announcementList"><div class="empty">Loading announcements…</div></div></div></section>
+<section class="content" id="collegeProgrammes" hidden><div class="container"><p class="college-kicker">Knowledge • Skills • Opportunity</p><h2>Learning that prepares you for what comes next.</h2><p class="section-lead">Explore academic programmes, practical training and student opportunities offered by this institution.</p><div class="college-cards"><article><span>01</span><h3>Academic programmes</h3><p>Discover courses, departments and areas of study.</p></article><article><span>02</span><h3>Admissions</h3><p>Find application information, entry requirements and important dates.</p></article><article><span>03</span><h3>Student experience</h3><p>Learn about student support, campus life and learning resources.</p></article></div></div></section><section class="content" id="unionServices" hidden><div class="container"><p class="union-kicker">Member-centred representation</p><h2>Stronger together. Better represented.</h2><p class="section-lead">Discover the support, representation and information available through your union branch.</p><div class="union-services"><article class="union-service"><div class="symbol">⚖️</div><h3>Representation & advocacy</h3><p>Information and support on workplace representation, employment matters and members’ collective interests.</p></article><article class="union-service"><div class="symbol">🤝</div><h3>Member welfare & support</h3><p>A point of connection for member concerns, welfare matters and guidance on available support.</p></article><article class="union-service"><div class="symbol">📚</div><h3>Professional development</h3><p>Updates and opportunities relating to professional growth, capacity building and member learning.</p></article><article class="union-service"><div class="symbol">📣</div><h3>News & communications</h3><p>Access official branch notices, important announcements, updates and member information.</p></article><article class="union-service"><div class="symbol">🗓️</div><h3>Meetings & activities</h3><p>Stay informed about branch meetings, member forums, events and scheduled activities.</p></article><article class="union-service"><div class="symbol">🪪</div><h3>Membership enquiries</h3><p>Contact the branch for guidance on membership, member records and the appropriate next steps.</p></article></div></div></section><section class="content tint" id="unionJoin" hidden><div class="container"><div class="union-join"><div><h2>Connected members. A stronger union.</h2><p>Contact the branch for membership enquiries, assistance or further information about union activities and services.</p></div><a class="btn btn-gold" id="unionContactButton" href="#contact">Contact the branch</a></div></div></section><section class="content tint" id="announcements"><div class="container"><p class="eyebrow dark">From the school</p><h2>News & announcements</h2><p class="section-lead">Notices and updates published by the school.</p><div class="cards" id="announcementList"><div class="empty">Loading announcements…</div></div></div></section>
 <section class="content" id="events"><div class="container"><p class="eyebrow dark">School calendar</p><h2>Upcoming events</h2><p class="section-lead">Activities and important dates from our school community.</p><div class="cards" id="eventList"><div class="empty">Loading events…</div></div></div></section>
 <section class="content tint hidden" id="liveEvents"><div class="container"><p class="eyebrow dark">Watch from anywhere</p><h2>CRIPRI LIVE EVENTS</h2><p class="section-lead">Watch school livestreams and join important moments online.</p><div class="cards" id="liveEventList"></div></div></section>
 <section class="content tint" id="vacancies"><div class="container"><p class="eyebrow dark">Join our community</p><h2>Vacancies & opportunities</h2><p class="section-lead">Opportunities published by the school.</p><div class="cards" id="vacancyList"><div class="empty">Loading vacancies…</div></div></div></section>
@@ -219,8 +230,43 @@ body.union-site{--navy:#102b46;--gold:#d6ad55;--blue:#245b7a;--ink:#1d2b3a;--mut
     if(school.logo_path){const logo=document.createElement("img");logo.src=school.logo_path;logo.alt=name+" logo";logo.className="brand-logo";$("crest").replaceChildren(logo);}
     if(school.banner_path){$("home").classList.add("has-banner");$("home").style.backgroundImage="linear-gradient(105deg,rgba(7,35,58,.90),rgba(18,59,93,.56)),url("+JSON.stringify(school.banner_path)+")";}
     text("heroTitle","Welcome to "+name);text("crest",name.charAt(0).toUpperCase());text("contactSlug",school.slug);text("year",String(new Date().getFullYear()));
+    // Institution design-family registry. Add new families here without changing
+    // the shared hosting, content, subscription or tenant-isolation engine.
     const institutionType=(school.institution_type||"school").toLowerCase();
-    const isUnion=["union","trade union","professional association","association"].includes(institutionType);
+    const designFamilyByType={
+      school:"school", college:"college", university:"college", tvet:"college", training_centre:"college",
+      union:"union", association:"union",
+      church:"faith", mosque:"faith", medical_facility:"healthcare", ngo:"nonprofit",
+      cooperative:"membership", company:"business", government:"public_service"
+    };
+    const designFamily=designFamilyByType[institutionType]||"custom";
+    document.body.dataset.institutionType=institutionType;
+    document.body.dataset.designFamily=designFamily;
+    document.body.classList.add("family-"+designFamily);
+    const isUnion=designFamily==="union";
+    const isCollege=designFamily==="college";
+    if(isCollege){
+      document.body.classList.add("college-site");
+      $("facilities").classList.add("hidden");
+      $("collegeProgrammes").hidden=false;
+      text("topDescriptor","Official college and tertiary institution information");
+      text("navAbout","About the institution");$("navFacilities").classList.add("hidden");
+      text("navEvents","Academic calendar");text("navLive","Live updates");text("navVacancies","Opportunities");text("navGallery","Campus life");
+      text("heroTitle","Knowledge, skills and opportunity for every learner.");
+      $("hero").querySelector(".btn-gold").textContent="Explore programmes";$("hero").querySelector(".btn-gold").href="#collegeProgrammes";
+      $("hero").querySelector(".btn-outline").textContent="Admissions & notices";
+      $("about").querySelector(".eyebrow").textContent="About our institution";
+      text("aboutTitle","Building knowledge. Developing skills. Opening opportunities.");
+      text("aboutLead",school.welcome_message||"Welcome to our institution. Explore programmes, admissions information and opportunities for learning and professional growth.");
+      text("aboutCopy",school.description||"We are committed to quality education, practical skills and lifelong learning. Contact the institution for programme details, admission requirements and current academic information.");
+      $("about").querySelector(".values").innerHTML='<div class="value"><strong>Knowledge</strong><span>Strong academic foundations</span></div><div class="value"><strong>Skills</strong><span>Practical and professional capability</span></div><div class="value"><strong>Opportunity</strong><span>Pathways to future achievement</span></div>';
+      $("contact").querySelector("h2").textContent="Contact the institution";
+      $("contact").querySelector(".section-lead").textContent="For admissions, programmes and general enquiries, use the official contact details below.";
+      $("events").querySelector("h2").textContent="Academic calendar & events";
+      $("vacancies").querySelector("h2").textContent="Careers & opportunities";
+      $("gallery").querySelector("h2").textContent="Campus life";
+      document.title=name+" | Official College Website";
+    }
     if(isUnion){
       document.body.classList.add("union-site");
       $("facilities").classList.add("hidden");
