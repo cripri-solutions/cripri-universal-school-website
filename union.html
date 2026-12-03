@@ -155,7 +155,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
 <section class="content" id="gallery"><div class="container"><p class="eyebrow dark">Branch in focus</p><h2>Branch moments</h2><p class="section-lead">A visual record of branch engagements, activities and member moments.</p><div class="cards" id="galleryList"><div class="empty">Loading gallery…</div></div></div></section>
 <section class="content tint union-contact" id="contact"><div class="container"><div class="union-contact-heading"><p class="union-kicker">Your direct line to the branch</p><h2>Let's stay connected.</h2><p class="section-lead">Reach the branch through its official channels for enquiries, guidance and branch information.</p></div><div class="union-contact-grid"><article class="union-contact-card"><span class="contact-icon">⌖</span><span class="contact-label">Visit the branch</span><strong id="contactLocation">Location details to be confirmed by the branch.</strong></article><article class="union-contact-card" id="phoneRow"><span class="contact-icon">☎</span><span class="contact-label">Call the branch</span><strong id="contactPhone">Telephone details to be confirmed.</strong></article><article class="union-contact-card" id="emailRow"><span class="contact-icon">✉</span><span class="contact-label">Write to the branch</span><strong id="contactEmail">Email details to be confirmed.</strong></article><article class="union-contact-card"><span class="contact-icon">↗</span><span class="contact-label">Official branch page</span><strong><a id="contactSlug" href="#">Open this branch website</a></strong></article></div><p class="union-contact-footnote">For official updates, use the communication channels published here. Branch contact information is maintained by the branch administrator.</p></div></section>
 </main>
-<footer class="footer"><div class="container"><span>© <span id="year"></span> <span id="footerName">School</span>. All rights reserved.</span><a href="./index.html">Powered by CRIPRI Technologies</a></div></footer>
+<footer class="footer"><div class="container"><span>© <span id="year"></span> <span id="footerName">Union Branch</span>. All rights reserved.</span><a href="./index.html">Powered by CRIPRI Technologies</a></div></footer>
 </div>
 <script>
 (async function(){
@@ -222,10 +222,10 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
     const {data:subscriptionValid,error:subscriptionError}=await supabase.rpc("is_school_website_subscription_valid",{p_school_id:school.id});
     if(subscriptionError)throw subscriptionError;
     if(subscriptionValid!==true){fail("Union website subscription inactive","This union branch website subscription is not currently active. Please contact CRIPRI Technologies.");return;}
-    const name=school.name||"School",motto=school.motto||"Learning • Growth • Opportunity";
+    const name=school.name||"Union Branch",motto=school.motto||"Service • Justice • Solidarity";
     const welcome=school.welcome_message||("Welcome to "+name+".");
     const location=[school.physical_address,school.county,school.country].filter(Boolean).join(", ");
-    document.title=name+" | Official School Website";
+    document.title=name+" | Official Union Branch Website";
     ["topName","schoolName","heroName","contactName","footerName"].forEach(id=>text(id,name));
     ["schoolMotto","heroMotto"].forEach(id=>text(id,motto));
     text("aboutLead",welcome);text("aboutCopy",school.description||welcome);text("aboutTitle","Discover "+name);text("contactLocation",location||"Branch location will be published once confirmed.");
