@@ -39,6 +39,7 @@ th{color:#748197;background:#f8fafd}
 .actions button{margin:2px;font-size:11px;padding:7px}
 .activate{background:#e0f5e9;color:#13804d}
 .copy-link{background:#e8eef6;color:#26364b}
+.delete-school{background:#fde6e6;color:#b93636}.delete-school:hover{background:#f8d2d2}
 .website-open{display:inline-block;background:var(--blue);color:white;text-decoration:none;border-radius:6px;padding:7px 9px;font-size:11px;font-weight:bold;margin:2px}
 .approve{background:#e0f5e9;color:#13804d}.reject{background:#fde6e6;color:#b93636}
 input,select{padding:11px;border:1px solid #dce3ec;border-radius:6px;margin:5px 0;max-width:100%}
@@ -766,9 +767,64 @@ function renderSchools() {
       actionCell.appendChild(unavailableLabel);
     }
 
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'delete-school';
+    deleteButton.textContent = 'Delete';
+    deleteButton.setAttribute('aria-label', 'Permanently delete ' + s.name);
+    deleteButton.onclick = () => permanentlyDeleteSchool(s, deleteButton);
+    actionCell.appendChild(deleteButton);
+
     tr.appendChild(actionCell);
     body.appendChild(tr);
   });
+}
+
+async function permanentlyDeleteSchool(school, button) {
+  if (!school?.id || !school?.name) {
+    alert('Cannot delete this school: its details are incomplete.');
+    return;
+  }
+
+  const typedName = window.prompt(
+    'PERMANENT DELETION\n\nThis will permanently delete ' + school.name +
+    ' and its school-specific records and uploaded files. This cannot be undone.\n\nType the exact school name to continue:'
+  );
+  if (typedName === null) return;
+  if (typedName.trim() !== school.name) {
+    alert('The school name did not match. Nothing was deleted.');
+    return;
+  }
+
+  if (!window.confirm(
+    'FINAL CONFIRMATION\n\nPermanently delete ' + school.name +
+    '? Other schools and CRIPRI platform access will remain untouched.'
+  )) return;
+
+  button.disabled = true;
+  button.textContent = 'Deleting...';
+  setMessage('schoolsMessage', 'Permanently deleting ' + school.name + ' and its associated records...');
+
+  try {
+    const { data, error } = await supabase.functions.invoke('delete-school-permanently', {
+      body: { school_id: school.id, confirm_name: typedName.trim() }
+    });
+
+    if (error) throw error;
+    if (!data?.success) throw new Error(data?.error || 'The deletion was not confirmed by the server.');
+
+    alert(data.warning || (school.name + ' was permanently deleted.'));
+    await Promise.all([loadSchools(), loadOverview()]);
+    if (data.warning) {
+      setMessage('schoolsMessage', data.warning, 'error');
+    }
+  } catch (error) {
+    console.error('Permanent school deletion failed:', error);
+    setMessage('schoolsMessage', 'Deletion failed: ' + (error?.message || 'Unexpected error.'), 'error');
+    alert('School deletion failed: ' + (error?.message || 'Unexpected error.'));
+    button.disabled = false;
+    button.textContent = 'Delete';
+  }
 }
 
 async function activateSchool(schoolId, schoolName, button) {
