@@ -1694,11 +1694,14 @@ function renderSchoolSubscriptions() {
 
 byId('planForm').addEventListener('submit', async event => {
   event.preventDefault();
-  const button = byId('savePlanButton'); button.disabled = true;
+  const button = byId('savePlanButton');
+  const originalLabel = button.textContent;
+  const wasEditing = Boolean(editingPlanId);
   const rawPrice = byId('planPrice').value.trim();
+  const code = byId('planCode').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_');
   const payload = {
     name: byId('planName').value.trim(),
-    code: byId('planCode').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '_'),
+    code,
     description: byId('planDescription').value.trim() || null,
     billing_interval: byId('planInterval').value,
     price_kes: rawPrice === '' ? null : Number(rawPrice),
@@ -1707,15 +1710,53 @@ byId('planForm').addEventListener('submit', async event => {
     additional_hosting_available: true,
     active: true
   };
-  const wasEditing = Boolean(editingPlanId);
-  const result = wasEditing
-    ? await supabase.from('website_subscription_plans').update(payload).eq('id', editingPlanId)
-    : await supabase.from('website_subscription_plans').insert(payload);
-  button.disabled = false;
-  if (result.error) { setMessage('subscriptionsMessage', 'Plan was not saved: ' + result.error.message, 'error'); return; }
-  resetPlanEditor();
-  setMessage('subscriptionsMessage', wasEditing ? 'Subscription plan updated.' : 'Subscription plan saved.', 'success');
-  await loadSubscriptions();
+
+  if (!payload.name || !code) {
+    setMessage('subscriptionsMessage', 'Enter both a plan name and a unique plan code.', 'error');
+    return;
+  }
+  if (payload.price_kes !== null && (!Number.isFinite(payload.price_kes) || payload.price_kes < 0)) {
+    setMessage('subscriptionsMessage', 'Enter a valid non-negative plan price.', 'error');
+    return;
+  }
+
+  const duplicate = currentPlans.find(plan =>
+    plan.code.toUpperCase() === code && plan.id !== editingPlanId
+  );
+  if (duplicate) {
+    setMessage(
+      'subscriptionsMessage',
+      'Plan code ' + code + ' already belongs to "' + duplicate.name +
+        '". Select Edit on that existing plan to change it; no duplicate was created.',
+      'error'
+    );
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = wasEditing ? 'Updating...' : 'Saving...';
+  try {
+    const result = wasEditing
+      ? await supabase.from('website_subscription_plans').update(payload).eq('id', editingPlanId)
+      : await supabase.from('website_subscription_plans').insert(payload);
+
+    if (result.error) {
+      if (result.error.code === '23505') {
+        throw new Error('That plan code is already in use. Edit the existing plan instead of creating another one.');
+      }
+      throw result.error;
+    }
+
+    resetPlanEditor();
+    setMessage('subscriptionsMessage', wasEditing ? 'Subscription plan updated.' : 'Subscription plan saved.', 'success');
+    await loadSubscriptions();
+  } catch (error) {
+    console.error('Subscription plan save failed:', error);
+    setMessage('subscriptionsMessage', 'Plan was not saved: ' + (error?.message || 'Unexpected error.'), 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = wasEditing ? 'Update Plan' : originalLabel;
+  }
 });
 
 function resetPlanEditor() {
