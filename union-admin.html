@@ -310,7 +310,7 @@ footer {
     <button class="nav" data-page="vacancies">Vacancies</button>
     <button class="nav" data-page="gallery">Gallery</button>
     <button class="nav" data-page="live">Live Updates</button>
-    <a class="nav" href="union-live-events-manager.html" style="text-decoration:none">CRIPRI LIVE EVENTS</a>
+    <a class="nav" href="union-live-events-manager.html" style="text-decoration:none">KUPPET BRANCH LIVE EVENTS</a>
   </aside>
 
   <main>
@@ -320,7 +320,7 @@ footer {
       <h1>Branch Website Dashboard</h1>
 
       <div class="panel">
-        <h2 id="schoolNameDisplay">School</h2>
+        <h2 id="schoolNameDisplay">KUPPET Branch</h2>
         <p>Website slug: <strong id="schoolSlugDisplay"></strong></p>
         <p>Account status: <strong id="schoolStatus"></strong></p>
       </div>
@@ -413,7 +413,7 @@ footer {
           <textarea id="profileWelcome" maxlength="2000"
             placeholder="Write a welcome message for visitors"></textarea>
 
-          <label for="profileDescription">About the School</label>
+          <label for="profileDescription">About the Branch</label>
           <textarea id="profileDescription" maxlength="5000"
             placeholder="Describe your school, its history and its values"></textarea>
 
@@ -428,7 +428,7 @@ footer {
           <p id="profileBannerCurrent" class="profile-image-note">No banner uploaded.</p>
 
           <div class="notice">
-            Use clear school-approved images. Maximum upload size is 50 MB per image.
+            Use clear branch-approved images. Maximum upload size is 50 MB per image.
           </div>
 
           <div class="actions">
@@ -1050,7 +1050,7 @@ $('profileForm').addEventListener('submit',async event => {
     if(error) throw error;
 
     if(!data) {
-      throw new Error('No profile was returned. Check School Admin permissions.');
+      throw new Error('No profile was returned. Check Branch Admin permissions.');
     }
 
     currentSchool = data;
@@ -1068,7 +1068,7 @@ $('profileForm').addEventListener('submit',async event => {
   } finally {
 
     button.disabled = false;
-    button.textContent = 'Save School Profile';
+    button.textContent = 'Save Branch Profile';
 
   }
 
@@ -1649,7 +1649,7 @@ async function deleteContent(record) {
     return;
   }
   if(!record || !record.id || !currentSchool) {
-    alert('Unable to identify this school content record.');
+    alert('Unable to identify this branch content record.');
     return;
   }
   const label = record.title || 'this content';
@@ -1820,7 +1820,7 @@ async function checkExistingSession() {
 supabase.auth.onAuthStateChange((event,session) => {
 
   if(event === 'SIGNED_OUT') {
-    window.location.replace('school-website.manager.html');
+    window.location.replace('union-admin.html');
   }
 
 });
