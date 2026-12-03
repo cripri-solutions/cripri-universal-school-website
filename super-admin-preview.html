@@ -53,8 +53,24 @@ input,select{padding:11px;border:1px solid #dce3ec;border-radius:6px;margin:5px 
 footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 .account{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #accountEmail{font-size:12px;color:#c4d4e7}
-@media(max-width:950px){.cards{grid-template-columns:repeat(2,1fr)}.sidebar{width:190px}}
-@media(max-width:600px){.layout{display:block}.sidebar{width:100%;display:flex;overflow-x:auto;padding:8px}.sidebar h4{display:none}.nav{min-width:max-content;width:auto;padding:12px}main{padding:15px}.cards{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.card .number{font-size:23px}.search{width:100%}}
+@media(max-width:950px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar{width:190px}}
+/* Keep subscription fields readable and in their intended order on phones and narrow tablets. */
+#subscriptionForm .cards > div{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+#subscriptionForm .cards label{display:block;margin-bottom:3px}
+#subscriptionForm .cards input,#subscriptionForm .cards select{display:block;width:100%;min-width:0;margin:5px 0 10px}
+@media(max-width:760px){
+  .layout{display:block}
+  .sidebar{width:100%;display:flex;overflow-x:auto;padding:8px}
+  .sidebar h4{display:none}
+  .nav{min-width:max-content;width:auto;padding:12px}
+  main{padding:15px}
+  .cards{grid-template-columns:minmax(0,1fr);gap:9px}
+  .card{padding:13px}
+  .card .number{font-size:23px}
+  .search{width:100%}
+  #subscriptionForm .cards > div{width:100%}
+  #subscriptionForm .cards input,#subscriptionForm .cards select{font-size:16px;min-height:44px}
+}
 </style>
 </head>
 <body>
