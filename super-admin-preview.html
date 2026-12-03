@@ -369,7 +369,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
     <form id="subscriptionForm">
       <div class="cards">
         <div><label for="subscriptionSchool">School</label><select id="subscriptionSchool" required><option value="">Loading schools...</option></select></div>
-        <div><label for="subscriptionPlan">Plan</label><select id="subscriptionPlan"><option value="">No plan selected</option></select></div>
+        <div><label for="subscriptionPlan">Plan</label><select id="subscriptionPlan" required><option value="">Select an active plan</option></select></div>
         <div><label for="subscriptionStatus">Initial status</label><select id="subscriptionStatus"><option value="pending">Pending</option><option value="trial">Trial</option></select></div>
         <div><label for="subscriptionStart">Start date</label><input id="subscriptionStart" type="date"></div>
         <div><label for="subscriptionEnd">End date</label><input id="subscriptionEnd" type="date"></div>
@@ -1804,6 +1804,25 @@ function calculateSubscriptionEnd(startDate, interval) {
   end.setHours(23, 59, 59, 0);
   return end;
 }
+
+// Native required-field validation can prevent the submit event from firing.
+byId('subscriptionForm').addEventListener('invalid', event => {
+  const field = event.target;
+  const label = field.labels?.[0]?.textContent || field.id;
+  setMessage(
+    'subscriptionsMessage',
+    'Cannot save yet: please complete the ' + label.toLowerCase() + ' field.',
+    'error'
+  );
+}, true);
+
+byId('subscriptionForm').addEventListener('change', () => {
+  const schoolId = byId('subscriptionSchool').value;
+  const planId = byId('subscriptionPlan').value;
+  if (schoolId && planId) {
+    setMessage('subscriptionsMessage', 'School and plan selected. You can now save the subscription record.');
+  }
+});
 
 byId('subscriptionForm').addEventListener('submit', async event => {
   event.preventDefault();
