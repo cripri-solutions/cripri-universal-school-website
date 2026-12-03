@@ -1400,12 +1400,21 @@ let currentSubscriptionSchools = [];
 let currentConfirmedSubscriptionPayments = [];
 
 async function loadSubscriptions() {
-  setMessage('subscriptionsMessage', 'Checking expiry and loading subscription records...');
-  const expiryResult = await supabase.rpc('refresh_expired_school_subscriptions');
-  if (expiryResult.error) {
-    setMessage('subscriptionsMessage', 'Could not refresh subscription expiry: ' + expiryResult.error.message, 'error');
-    return;
+  setMessage('subscriptionsMessage', 'Loading subscription records...');
+  // Expiry maintenance is best-effort: a failure here must never prevent the
+  // dashboard from loading schools, plans, and existing subscription records.
+  let expiryWarning = '';
+  try {
+    const expiryResult = await supabase.rpc('refresh_expired_school_subscriptions');
+    if (expiryResult.error) {
+      expiryWarning = ' Expiry check could not run: ' + expiryResult.error.message;
+      console.warn('Subscription expiry refresh failed:', expiryResult.error);
+    }
+  } catch (error) {
+    expiryWarning = ' Expiry check could not run: ' + (error?.message || 'Unexpected error.');
+    console.warn('Subscription expiry refresh threw an error:', error);
   }
+
   const [plansResult, schoolsResult, subsResult, paymentsResult] = await Promise.all([
     supabase.from('website_subscription_plans').select('id,code,name,description,billing_interval,price_kes,includes_cripri_subdomain,active').order('name'),
     supabase.from('schools').select('id,name,slug,status').order('name'),
@@ -1463,7 +1472,12 @@ async function loadSubscriptions() {
   renderSubscriptionPlans();
   renderSchoolSubscriptions();
   populateSubscriptionSelects();
-  setMessage('subscriptionsMessage', 'Loaded ' + currentPlans.length + ' plan(s), ' + currentSubscriptionSchools.length + ' school(s), and ' + currentSubscriptions.length + ' subscription record(s).', 'success');
+  setMessage(
+    'subscriptionsMessage',
+    'Loaded ' + currentPlans.length + ' plan(s), ' + currentSubscriptionSchools.length +
+      ' school(s), and ' + currentSubscriptions.length + ' subscription record(s).' + expiryWarning,
+    expiryWarning ? 'error' : 'success'
+  );
 }
 
 function populateSubscriptionSelects() {
@@ -1773,36 +1787,61 @@ byId('subscriptionForm').addEventListener('submit', async event => {
     setMessage('subscriptionsMessage', 'The expiry date must be after the start date.', 'error'); return;
   }
 
-  const button = byId('saveSubscriptionButton'); button.disabled = true;
-  const endsAt = endDate ? endDate.toISOString() : null;
-  const payload = {
-    school_id: schoolId,
-    plan_id: selectedPlan.id,
-    status: byId('subscriptionStatus').value,
-    starts_at: startDate.toISOString(),
-    ends_at: endsAt,
-    next_renewal_at: selectedPlan.billing_interval === 'one_time' ? null : endsAt,
-    includes_cripri_subdomain: true,
-    custom_domain: byId('subscriptionDomain').value.trim() || null,
-    custom_domain_addon: byId('subscriptionCustomDomainAddon').checked,
-    additional_hosting_addon: byId('subscriptionHostingAddon').checked
-  };
-  const { error } = await supabase.from('school_subscriptions').insert(payload);
-  button.disabled = false;
-  if (error) { setMessage('subscriptionsMessage', 'Subscription record was not saved: ' + error.message, 'error'); return; }
-  byId('subscriptionForm').reset();
-  setMessage(
-    'subscriptionsMessage',
-    payload.status === 'trial'
-      ? 'Trial subscription saved successfully. Verify the school and trial dates in the subscription records below.'
-      : 'Pending subscription saved successfully. Record and verify payment in the Payments Register before activation.',
-    'success'
-  );
-  await loadSubscriptions();
+  const button = byId('saveSubscriptionButton');
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Saving...';
+  try {
+    const endsAt = endDate ? endDate.toISOString() : null;
+    const payload = {
+      school_id: schoolId,
+      plan_id: selectedPlan.id,
+      status: byId('subscriptionStatus').value,
+      starts_at: startDate.toISOString(),
+      ends_at: endsAt,
+      next_renewal_at: selectedPlan.billing_interval === 'one_time' ? null : endsAt,
+      includes_cripri_subdomain: true,
+      custom_domain: byId('subscriptionDomain').value.trim() || null,
+      custom_domain_addon: byId('subscriptionCustomDomainAddon').checked,
+      additional_hosting_addon: byId('subscriptionHostingAddon').checked
+    };
+
+    const { error } = await supabase.from('school_subscriptions').insert(payload);
+    if (error) throw error;
+
+    byId('subscriptionForm').reset();
+    setMessage(
+      'subscriptionsMessage',
+      payload.status === 'trial'
+        ? 'Trial subscription saved successfully. Verify the school and trial dates in the subscription records below.'
+        : 'Pending subscription saved successfully. Record and verify payment in the Payments Register before activation.',
+      'success'
+    );
+    await loadSubscriptions();
+  } catch (error) {
+    console.error('Subscription record save failed:', error);
+    setMessage('subscriptionsMessage', 'Subscription record was not saved: ' + (error?.message || 'Unexpected error.'), 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
 });
 
-
-byId('refreshSubscriptions').addEventListener('click', loadSubscriptions);
+byId('refreshSubscriptions').addEventListener('click', async () => {
+  const button = byId('refreshSubscriptions');
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Refreshing...';
+  try {
+    await loadSubscriptions();
+  } catch (error) {
+    console.error('Subscription refresh failed:', error);
+    setMessage('subscriptionsMessage', 'Could not refresh subscriptions: ' + (error?.message || 'Unexpected error.'), 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalLabel;
+  }
+});
 
 /* ==========================================
    PAYMENT REGISTER (MANUAL RECONCILIATION)
