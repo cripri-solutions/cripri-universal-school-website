@@ -1791,7 +1791,13 @@ byId('subscriptionForm').addEventListener('submit', async event => {
   button.disabled = false;
   if (error) { setMessage('subscriptionsMessage', 'Subscription record was not saved: ' + error.message, 'error'); return; }
   byId('subscriptionForm').reset();
-  setMessage('subscriptionsMessage', 'Pending school subscription saved. Record and verify payment in the Payments Register before activation.', 'success');
+  setMessage(
+    'subscriptionsMessage',
+    payload.status === 'trial'
+      ? 'Trial subscription saved successfully. Verify the school and trial dates in the subscription records below.'
+      : 'Pending subscription saved successfully. Record and verify payment in the Payments Register before activation.',
+    'success'
+  );
   await loadSubscriptions();
 });
 
@@ -1983,13 +1989,47 @@ byId('paymentForm').addEventListener('submit', async event => {
    REFRESH ALL DASHBOARD DATA
 ========================================== */
 byId('refreshAll').addEventListener('click', async () => {
+  const button = byId('refreshAll');
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = 'Refreshing...';
+  setMessage('overviewMessage', 'Refreshing all Super Admin dashboard sections...');
 
-  await Promise.all([
-    loadOverview(),
-    loadSchools(),
-    loadSchoolApplications()
-  ]);
+  const tasks = [
+    ['Overview', loadOverview],
+    ['Schools', loadSchools],
+    ['School applications', loadSchoolApplications],
+    ['Administrators', loadAdministrators],
+    ['Notifications', loadNotifications],
+    ['Subscriptions', loadSubscriptions],
+    ['Payments', loadPayments],
+    ['Platform settings', loadPlatformSettings]
+  ];
 
+  const results = await Promise.allSettled(
+    tasks.map(([, loader]) => Promise.resolve().then(() => loader()))
+  );
+  const failed = results
+    .map((result, index) => result.status === 'rejected' ? tasks[index][0] : null)
+    .filter(Boolean);
+
+  button.disabled = false;
+  button.textContent = originalLabel;
+
+  if (failed.length) {
+    setMessage(
+      'overviewMessage',
+      'Refresh completed with errors in: ' + failed.join(', ') +
+        '. Open each section to view its detailed message.',
+      'error'
+    );
+  } else {
+    setMessage(
+      'overviewMessage',
+      'All dashboard sections have been refreshed.',
+      'success'
+    );
+  }
 });
 
 /* ==========================================
