@@ -226,7 +226,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
     const welcome=school.welcome_message||("Welcome to "+name+".");
     const location=[school.physical_address,school.county,school.country].filter(Boolean).join(", ");
     document.title=name+" | Official Union Branch Website";
-    ["topName","schoolName","heroName","contactName","footerName"].forEach(id=>text(id,name));
+    ["topName","schoolName","heroName","footerName"].forEach(id=>text(id,name));
     ["schoolMotto","heroMotto"].forEach(id=>text(id,motto));
     text("aboutLead",welcome);text("aboutCopy",school.description||welcome);text("aboutTitle","Discover "+name);text("contactLocation",location||"Branch location will be published once confirmed.");
     if(school.contact_phone){const phone=document.createElement("a");phone.href="tel:"+school.contact_phone;phone.textContent=school.contact_phone;$("contactPhone").replaceChildren(phone);}else $("phoneRow").hidden=true;
