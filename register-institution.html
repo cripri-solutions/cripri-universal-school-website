@@ -47,7 +47,19 @@
 </main>
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const supabase = createClient("https://dudrolmymjwphwivrlko.supabase.co", "sb_publishable_PLYgkSvgd79KTEHKh21o-g_CKgUTRTY");
+// This is a public, unauthenticated registration client. Do not reuse an admin
+// browser session: an expired cached user JWT must never be attached to this insert.
+const supabase = createClient(
+  "https://dudrolmymjwphwivrlko.supabase.co",
+  "sb_publishable_PLYgkSvgd79KTEHKh21o-g_CKgUTRTY",
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false
+    }
+  }
+);
 const form = document.getElementById("institution-form");
 const typeSelect = document.getElementById("institution_type");
 const otherWrap = document.getElementById("other-type-wrap");
