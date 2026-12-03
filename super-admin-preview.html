@@ -1437,15 +1437,22 @@ async function loadSubscriptions() {
     supabase.from('school_subscriptions').select('id,school_id,plan_id,status,starts_at,ends_at,next_renewal_at,includes_cripri_subdomain,custom_domain,custom_domain_addon,additional_hosting_addon,admin_notes,created_at,schools(name,slug),website_subscription_plans(name,code,price_kes)').order('created_at', { ascending: false }),
     supabase.from('platform_payments').select('id,school_id,subscription_id,amount_kes,transaction_reference,status').eq('status','confirmed').not('subscription_id','is',null)
   ]);
-  const failed = plansResult.error || schoolsResult.error || subsResult.error || paymentsResult.error;
-  if (failed) {
-    setMessage('subscriptionsMessage', 'Could not load subscription data: ' + failed.message, 'error');
+
+  // School and plan selectors are the essential inputs for creating a record.
+  // A failure in the optional subscription-history or payments query must not
+  // leave those selectors empty or make the form appear inactive.
+  if (plansResult.error || schoolsResult.error) {
+    const errors = [plansResult.error, schoolsResult.error].filter(Boolean).map(e => e.message);
+    setMessage('subscriptionsMessage', 'Could not load required school/plan choices: ' + errors.join(' | '), 'error');
+    console.error('Required subscription selector query failed:', plansResult.error, schoolsResult.error);
     return;
   }
+
   currentPlans = plansResult.data || [];
   currentSubscriptionSchools = schoolsResult.data || [];
-  currentSubscriptions = subsResult.data || [];
-  currentConfirmedSubscriptionPayments = paymentsResult.data || [];
+  currentSubscriptions = subsResult.error ? [] : (subsResult.data || []);
+  currentConfirmedSubscriptionPayments = paymentsResult.error ? [] : (paymentsResult.data || []);
+
   byId('subscriptionTotal').textContent = currentSubscriptions.length;
   byId('subscriptionActive').textContent = currentSubscriptions.filter(s => s.status === 'active').length;
   byId('subscriptionPending').textContent = currentSubscriptions.filter(s => s.status === 'pending').length;
@@ -1485,15 +1492,29 @@ async function loadSubscriptions() {
     });
   }
 
+  // Always populate the school and plan dropdowns as soon as their own
+  // queries succeed, even if the history or payments panels have an issue.
+  populateSubscriptionSelects();
+
+  if (subsResult.error) {
+    console.error('Subscription history query failed:', subsResult.error);
+    byId('subscriptionTableBody').replaceChildren();
+    setMessage('subscriptionsMessage', 'School and plan choices loaded. Subscription history could not load: ' + subsResult.error.message, 'error');
+  } else if (paymentsResult.error) {
+    console.warn('Confirmed-payment lookup failed:', paymentsResult.error);
+    setMessage('subscriptionsMessage', 'School and plan choices loaded. Payment verification details could not load: ' + paymentsResult.error.message, 'error');
+  } else {
+    setMessage(
+      'subscriptionsMessage',
+      'Loaded ' + currentPlans.length + ' plan(s), ' + currentSubscriptionSchools.length +
+        ' school(s), and ' + currentSubscriptions.length + ' subscription record(s).' + expiryWarning,
+      expiryWarning ? 'error' : 'success'
+    );
+  }
+
   renderSubscriptionPlans();
   renderSchoolSubscriptions();
-  populateSubscriptionSelects();
-  setMessage(
-    'subscriptionsMessage',
-    'Loaded ' + currentPlans.length + ' plan(s), ' + currentSubscriptionSchools.length +
-      ' school(s), and ' + currentSubscriptions.length + ' subscription record(s).' + expiryWarning,
-    expiryWarning ? 'error' : 'success'
-  );
+
 }
 
 function populateSubscriptionSelects() {
