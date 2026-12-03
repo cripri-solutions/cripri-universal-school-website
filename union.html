@@ -301,17 +301,20 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       $("gallery").querySelector("h2").textContent="Union in action";$("gallery").querySelector(".section-lead").textContent="Photos and media from branch activities and member events.";
     }
 
-    const {data:records,error}=await supabase.from("school_content_items").select("id,content_type,title,summary,body,venue,event_start_at,application_deadline,application_email,application_url,video_url,media_path,status,publish_at,created_at").eq("school_id",school.id).in("status",["published","scheduled"]).or("publish_at.is.null,publish_at.lte."+new Date().toISOString()).order("created_at",{ascending:false});
-    if(error)throw error;
-    const rows=records||[];
+    // Public branch shell must remain available even when optional content feeds
+    // are temporarily unavailable. Each feed fails independently.
+    let rows=[];
+    const {data:records,error:contentError}=await supabase.from("school_content_items").select("id,content_type,title,summary,body,venue,event_start_at,application_deadline,application_email,application_url,video_url,media_path,status,publish_at,created_at").eq("school_id",school.id).in("status",["published","scheduled"]).or("publish_at.is.null,publish_at.lte."+new Date().toISOString()).order("created_at",{ascending:false});
+    if(contentError){console.error("Union public content feed unavailable:",contentError);}else{rows=records||[];}
     render("announcementList",rows.filter(r=>["announcement","live_update","live_stream"].includes(r.content_type)),designFamily==="union"?"Branch notice":"News & announcement",designFamily==="union"?"No branch notices have been published yet.":"No published announcements at the moment.");
     render("eventList",rows.filter(r=>r.content_type==="event"),designFamily==="union"?"Branch activity":"Institution event",designFamily==="union"?"No branch meetings or activities have been published yet.":"No upcoming events have been published yet.");
-    const {data:liveEvents,error:liveEventsError}=await supabase.from("school_live_events")
+    let liveEvents=[];
+    const {data:liveEventRows,error:liveEventsError}=await supabase.from("school_live_events")
       .select("title,description,starts_at,public_token,status")
       .eq("school_id",school.id)
       .in("status",["scheduled","live"])
       .order("starts_at",{ascending:true});
-    if(liveEventsError)throw liveEventsError;
+    if(liveEventsError){console.error("Union live-events feed unavailable:",liveEventsError);}else{liveEvents=liveEventRows||[];}
     const liveSection=$("liveEvents"),liveTarget=$("liveEventList");
     liveTarget.replaceChildren();
     if(liveEvents&&liveEvents.length){
@@ -332,7 +335,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
     render("vacancyList",rows.filter(r=>r.content_type==="vacancy"),designFamily==="union"?"Member opportunity":"Opportunity",designFamily==="union"?"There are no current member opportunities or notices.":"There are no current vacancies or opportunities.");
     render("galleryList",rows.filter(r=>r.content_type==="gallery"),designFamily==="union"?"Branch activity":"Gallery",designFamily==="union"?"Branch activity photos and media will appear here when published.":"Gallery items will appear here when published.");
     $("loading").classList.add("hidden");$("site").classList.remove("hidden");
-  }catch(err){console.error("Public website error:",err);fail("Unable to load union branch website","The public website could not retrieve its information. Please try again later.");}
+  }catch(err){console.error("Union public website critical error:",err);fail("Unable to load union branch website",err&&err.message?("The branch website encountered a data-loading error: "+err.message):"The branch website could not load its core institution record. Please contact CRIPRI support.");}
   const menu=$("menuButton"),nav=$("nav");
   menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
   nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}));
