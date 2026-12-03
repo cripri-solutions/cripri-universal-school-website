@@ -233,7 +233,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
     if(school.contact_email){const email=document.createElement("a");email.href="mailto:"+school.contact_email;email.textContent=school.contact_email;$("contactEmail").replaceChildren(email);}else $("emailRow").hidden=true;
     if(school.logo_path){const logo=document.createElement("img");logo.src=school.logo_path;logo.alt=name+" logo";logo.className="brand-logo";$("crest").replaceChildren(logo);}
     if(school.banner_path){$("home").classList.add("has-banner");$("home").style.backgroundImage="linear-gradient(105deg,rgba(7,35,58,.90),rgba(18,59,93,.56)),url("+JSON.stringify(school.banner_path)+")";}
-    text("heroTitle","Welcome to "+name);if(!school.logo_path)text("crest",name.charAt(0).toUpperCase());const publicUrl=new URL("union.html?slug="+encodeURIComponent(school.slug),location.href);$("contactSlug").href=publicUrl.href;$("contactSlug").textContent="Visit "+name+" online";text("year",String(new Date().getFullYear()));
+    text("heroTitle","Welcome to "+name);if(!school.logo_path)text("crest",name.charAt(0).toUpperCase());const publicUrl=new URL("union.html?slug="+encodeURIComponent(school.slug),window.location.href);$("contactSlug").href=publicUrl.href;$("contactSlug").textContent="Visit "+name+" online";text("year",String(new Date().getFullYear()));
     // Institution design-family registry. Add new families here without changing
     // the shared hosting, content, subscription or tenant-isolation engine.
     const institutionType=(school.institution_type||"school").toLowerCase();
@@ -327,7 +327,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
         const description=document.createElement("p");description.textContent=ev.description||(designFamily==="union"?"Join this union branch event online.":"Join this school event online.");
         const when=document.createElement("time");when.textContent=date(ev.starts_at);
         const link=document.createElement("a");link.className="btn btn-gold";
-        link.href=new URL("live-event.html?event="+encodeURIComponent(ev.public_token),location.href).href;
+        link.href=new URL("live-event.html?event="+encodeURIComponent(ev.public_token),window.location.href).href;
         link.textContent=ev.status==="live"?"WATCH LIVE":"View event";
         card.append(type,title,description,when,link);liveTarget.append(card);
       });
