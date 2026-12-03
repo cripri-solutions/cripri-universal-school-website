@@ -229,7 +229,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
     if(school.contact_email){const email=document.createElement("a");email.href="mailto:"+school.contact_email;email.textContent=school.contact_email;$("contactEmail").replaceChildren(email);}else $("emailRow").classList.add("hidden");
     if(school.logo_path){const logo=document.createElement("img");logo.src=school.logo_path;logo.alt=name+" logo";logo.className="brand-logo";$("crest").replaceChildren(logo);}
     if(school.banner_path){$("home").classList.add("has-banner");$("home").style.backgroundImage="linear-gradient(105deg,rgba(7,35,58,.90),rgba(18,59,93,.56)),url("+JSON.stringify(school.banner_path)+")";}
-    text("heroTitle","Welcome to "+name);text("crest",name.charAt(0).toUpperCase());text("contactSlug",school.slug);text("year",String(new Date().getFullYear()));
+    text("heroTitle","Welcome to "+name);if(!school.logo_path)text("crest",name.charAt(0).toUpperCase());text("contactSlug",school.slug);text("year",String(new Date().getFullYear()));
     // Institution design-family registry. Add new families here without changing
     // the shared hosting, content, subscription or tenant-isolation engine.
     const institutionType=(school.institution_type||"school").toLowerCase();
@@ -272,7 +272,8 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       $("facilities").classList.add("hidden");
       $("unionServices").hidden=false;
       $("unionJoin").hidden=false;
-      text("topDescriptor","Official union branch information and member updates");
+      text("topDescriptor","Official union branch information, representation and member updates");
+      text("heroName",name);$("hero").querySelector(".eyebrow").firstChild.textContent="Welcome to your branch ";
       text("navAbout","About the branch");$("navFacilities").classList.add("hidden");
       text("navEvents","Meetings & Events");text("navLive","Live Updates");text("navVacancies","Opportunities");text("navGallery","Union in Action");
       text("heroTitle","A stronger voice for members. A stronger union together.");
@@ -288,7 +289,9 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       document.title=name+" | Official Union Branch Website";
       $("contact").querySelector("h2").textContent="Contact your union branch";
       $("contact").querySelector(".section-lead").textContent="For membership enquiries, representation and branch information, use the official contact details below.";
-      $("announcements").querySelector(".eyebrow").textContent="From your union branch";
+      $("announcements").querySelector(".eyebrow").textContent="Branch communications";
+      $("announcements").querySelector("h2").textContent="Union news & official notices";
+      $("announcements").querySelector(".section-lead").textContent="Read notices, updates and information published for members by the branch.";
       $("events").querySelector(".eyebrow").textContent="Branch calendar";$("events").querySelector("h2").textContent="Meetings & upcoming activities";
       $("events").querySelector(".section-lead").textContent="Keep track of branch meetings, member forums and upcoming activities.";
       $("vacancies").querySelector("h2").textContent="Member opportunities";$("vacancies").querySelector(".section-lead").textContent="Opportunities and notices shared with members.";
@@ -298,8 +301,8 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
     const {data:records,error}=await supabase.from("school_content_items").select("id,content_type,title,summary,body,venue,event_start_at,application_deadline,application_email,application_url,video_url,media_path,status,publish_at,created_at").eq("school_id",school.id).in("status",["published","scheduled"]).or("publish_at.is.null,publish_at.lte."+new Date().toISOString()).order("created_at",{ascending:false});
     if(error)throw error;
     const rows=records||[];
-    render("announcementList",rows.filter(r=>["announcement","live_update","live_stream"].includes(r.content_type)),"News & announcement","No published announcements at the moment.");
-    render("eventList",rows.filter(r=>r.content_type==="event"),"School event","No upcoming events have been published yet.");
+    render("announcementList",rows.filter(r=>["announcement","live_update","live_stream"].includes(r.content_type)),designFamily==="union"?"Branch notice":"News & announcement",designFamily==="union"?"No branch notices have been published yet.":"No published announcements at the moment.");
+    render("eventList",rows.filter(r=>r.content_type==="event"),designFamily==="union"?"Branch activity":"Institution event",designFamily==="union"?"No branch meetings or activities have been published yet.":"No upcoming events have been published yet.");
     const {data:liveEvents,error:liveEventsError}=await supabase.from("school_live_events")
       .select("title,description,starts_at,public_token,status")
       .eq("school_id",school.id)
@@ -314,7 +317,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
         const card=document.createElement("article");card.className="item";
         const type=document.createElement("span");type.className="type";type.textContent=ev.status==="live"?"LIVE NOW":"Upcoming livestream";
         const title=document.createElement("h3");title.textContent=ev.title;
-        const description=document.createElement("p");description.textContent=ev.description||"Join this school event online.";
+        const description=document.createElement("p");description.textContent=ev.description||(designFamily==="union"?"Join this union branch event online.":"Join this school event online.");
         const when=document.createElement("time");when.textContent=date(ev.starts_at);
         const link=document.createElement("a");link.className="btn btn-gold";
         link.href=new URL("live-event.html?event="+encodeURIComponent(ev.public_token),location.href).href;
@@ -323,8 +326,8 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       });
     }else{liveSection.classList.add("hidden");}
 
-    render("vacancyList",rows.filter(r=>r.content_type==="vacancy"),"Opportunity","There are no current vacancies or opportunities.");
-    render("galleryList",rows.filter(r=>r.content_type==="gallery"),"Gallery","Gallery items will appear here when published.");
+    render("vacancyList",rows.filter(r=>r.content_type==="vacancy"),designFamily==="union"?"Member opportunity":"Opportunity",designFamily==="union"?"There are no current member opportunities or notices.":"There are no current vacancies or opportunities.");
+    render("galleryList",rows.filter(r=>r.content_type==="gallery"),designFamily==="union"?"Branch activity":"Gallery",designFamily==="union"?"Branch activity photos and media will appear here when published.":"Gallery items will appear here when published.");
     $("loading").classList.add("hidden");$("site").classList.remove("hidden");
   }catch(err){console.error("Public website error:",err);fail("Unable to load school website","The public website could not retrieve its information. Please try again later.");}
   const menu=$("menuButton"),nav=$("nav");
