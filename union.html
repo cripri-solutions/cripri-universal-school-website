@@ -1,0 +1,342 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b5d">
+<meta name="description" content="Official school website powered by CRIPRI Technologies.">
+<title>School Website | CRIPRI Technologies</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#123b5d;--blue:#1769aa;--gold:#e8b44c;--ink:#203246;--muted:#68788a;--paper:#f5f7fa;--line:#e4eaf0}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:"DM Sans",Arial,sans-serif;line-height:1.65}
+.container{width:min(1160px,calc(100% - 36px));margin:auto}.topbar{background:#0c2d49;color:#dce8f2;font-size:12px;padding:8px 0}
+.topbar .container,.footer .container{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.header-inner{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy);font-weight:700}
+.crest{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--navy);color:white;font:700 24px Georgia;flex:0 0 54px}.crest img{width:100%;height:100%;object-fit:contain;background:#fff}.brand-logo{width:54px;height:54px;object-fit:contain;border-radius:50%;background:#fff}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.nav{display:flex;gap:22px}.nav a{font-size:13px;font-weight:700;text-decoration:none;color:#42556a}
+.menu{display:none;padding:9px 13px;border:1px solid var(--line);background:white;border-radius:7px}
+.hero{min-height:490px;display:flex;align-items:center;color:white;background:linear-gradient(105deg,rgba(7,35,58,.94),rgba(18,59,93,.70)),linear-gradient(135deg,#214d6e,#102b46);background-position:center;background-size:cover;border-bottom:6px solid var(--gold)}
+.hero-copy{max-width:760px;padding:80px 0}.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}
+h1,h2{font-family:"Playfair Display",Georgia,serif;line-height:1.16}h1{font-size:clamp(38px,6vw,64px);margin:12px 0 18px}
+.hero p.lead{font-size:18px;color:#e0eaf2;max-width:650px}.btn{display:inline-block;padding:11px 18px;border-radius:7px;text-decoration:none;font-size:13px;font-weight:700;margin:8px 8px 0 0}
+.btn-gold{background:var(--gold);color:#182b3c}.btn-outline{border:1px solid #fff;color:white}
+section.content{padding:72px 0}.tint{background:var(--paper)}.eyebrow.dark{color:var(--blue)}
+h2{font-size:clamp(29px,4vw,42px);color:var(--navy);margin:8px 0 12px}.section-lead{color:var(--muted);max-width:720px}
+.intro{display:grid;grid-template-columns:1fr 1.3fr;gap:45px}.intro-copy{color:#536579}
+.values,.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;margin-top:25px}
+.value,.item{background:#fff;border:1px solid var(--line);border-radius:11px;padding:20px}
+.value strong{display:block;color:var(--navy)}.value span{font-size:13px;color:var(--muted)}
+.item .type{color:var(--blue);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.item h3{color:var(--navy);font-size:18px;line-height:1.3;margin:9px 0}
+.item p{font-size:13px;color:var(--muted);margin:0 0 12px;overflow-wrap:anywhere}
+.item time{font-size:11px;color:#8794a2}.item-media{width:100%;max-height:240px;object-fit:cover;border-radius:8px;margin:0 0 13px}.hero.has-banner{background-position:center;background-size:cover}.contact-row a{color:var(--blue);overflow-wrap:anywhere}.empty{grid-column:1/-1;padding:25px;text-align:center;border:1px dashed #cbd6e0;border-radius:10px;color:var(--muted)}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:35px}.contact-panel{padding:22px;border:1px solid var(--line);border-radius:11px}
+.contact-row{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.contact-row:last-child{border:0}
+.contact-row strong{display:block;color:var(--navy)}.footer{background:#0c2d49;color:#d4e0eb;padding:26px 0;font-size:12px}.footer a{color:white}
+.status{min-height:100vh;display:grid;place-items:center;padding:20px;background:var(--paper)}
+.status-card{max-width:550px;text-align:center;padding:30px;background:white;border:1px solid var(--line);border-radius:14px}
+.status-card h1{font-size:32px;color:var(--navy)}.status-card p{color:var(--muted)}.hidden{display:none!important}
+@media(max-width:760px){.menu{display:block}.nav{display:none;position:absolute;top:78px;left:0;right:0;background:#fff;padding:18px;flex-direction:column;border-bottom:1px solid var(--line)}.nav.open{display:flex}.intro,.contact{grid-template-columns:1fr;gap:20px}.cards,.values{grid-template-columns:1fr 1fr}.hero{min-height:430px}}
+@media(max-width:520px){.cards,.values{grid-template-columns:1fr}.hero-copy{padding:60px 0}.hero p.lead{font-size:16px}.footer .container{display:block}}
+
+/* CRIPRI school facilities gallery */
+.facilities-showcase{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin:30px 0 34px;padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 14px 36px rgba(18,59,93,.08)}
+.facilities-showcase img{display:block;width:100%;height:auto;max-height:390px;object-fit:cover;border-radius:10px;background:#f2f4f7}
+.facilities-showcase-copy{padding:12px}
+.facilities-showcase-copy h3{font-size:24px;color:var(--navy);margin:8px 0}
+.facilities-showcase-copy p{color:var(--muted);margin:0}
+.facility-grid-live{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:24px}
+.facility-card-live{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(18,59,93,.06)}
+.facility-card-live img{display:block;width:100%;height:175px;object-fit:cover;background:#f2f4f7}
+.facility-card-live .facility-copy{padding:16px}
+.facility-card-live .facility-index{display:inline-block;margin-bottom:8px;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.12em}
+.facility-card-live h3{margin:0 0 7px;color:var(--navy);font-size:17px}
+.facility-card-live p{margin:0;color:var(--muted);font-size:13px}
+.facility-disclaimer{margin-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:900px){.facility-grid-live{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.facilities-showcase{grid-template-columns:1fr;padding:12px}.facilities-showcase-copy{padding:8px 4px}.facility-grid-live{grid-template-columns:1fr}.facility-card-live img{height:210px}}
+
+
+.telwa-modern-gallery{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:28px 0}
+.telwa-modern-gallery figure{margin:0;overflow:hidden;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 10px 28px rgba(18,59,93,.08)}
+.telwa-modern-gallery img{display:block;width:100%;height:300px;object-fit:cover}
+.telwa-modern-gallery figcaption{padding:14px 16px;color:var(--navy);font-weight:700}
+.telwa-photo-note{display:none;color:var(--muted);font-size:12px;margin:0 0 20px}
+@media(max-width:650px){.telwa-modern-gallery{grid-template-columns:1fr}.telwa-modern-gallery img{height:230px}}
+
+
+body.union-site{--navy:#102b46;--gold:#d6ad55;--blue:#245b7a;--ink:#1d2b3a;--muted:#657486;--line:#e2e8ef;--paper:#f5f7fa}
+.union-site .topbar{background:#102b46}.union-site .header{border-bottom:3px solid #c69b43}.union-site .crest{background:#c69b43;color:#102b46}
+.union-site .hero{min-height:560px;background:linear-gradient(105deg,rgba(8,29,49,.96),rgba(16,58,79,.78)),linear-gradient(135deg,#153d5c,#102b46)}
+.union-site .hero .eyebrow{color:#e4bd68}.union-site .hero h1{max-width:850px;font-size:clamp(38px,5vw,64px);line-height:1.06}.union-site .btn-gold{background:#c69b43;color:#102b46}
+.union-site .union-kicker{color:#a77b2c;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800}
+.union-site .union-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.union-site .union-service{background:#fff;border:1px solid #e1e7ed;border-top:4px solid #c69b43;border-radius:12px;padding:24px;box-shadow:0 10px 28px rgba(16,43,70,.06)}
+.union-site .union-service .symbol{font-size:27px}.union-site .union-service h3{color:#102b46;margin:12px 0 8px}.union-site .union-join{background:#102b46;color:#fff;border-radius:16px;padding:38px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.union-site .union-join h2{color:#fff;margin:0 0 8px}.union-site .union-join p{color:#dbe5ef;margin:0;max-width:650px}.union-site .union-join .btn{white-space:nowrap}.union-site .footer{background:#0b2035}
+.union-site .union-governance{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:26px}.union-site .union-governance article{padding:25px;background:#fff;border:1px solid #e1e7ed;border-radius:12px}.union-site .union-governance h3{margin:0 0 8px;color:#102b46}.union-site .union-governance p{margin:0;color:#657486}.union-site .union-public-note{margin-top:18px;padding:14px 17px;border-left:4px solid #c69b43;background:#f7f4ed;color:#4d5b68;font-size:13px}.union-site .union-services .union-service p{line-height:1.65}.union-site .union-join{box-shadow:0 14px 32px rgba(16,43,70,.12)}
+@media(max-width:760px){.union-site .union-services{grid-template-columns:1fr}.union-site .union-governance{grid-template-columns:1fr}.union-site .union-join{display:block;padding:26px}.union-site .union-join .btn{margin-top:18px}}
+
+/* College and tertiary institution design family */
+body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8}
+.family-college .hero{min-height:540px;border-bottom-color:#177e89;background:linear-gradient(105deg,rgba(12,39,58,.94),rgba(23,126,137,.68)),linear-gradient(135deg,#163c54,#177e89)}
+.family-college .hero .eyebrow,.family-college .college-kicker{color:#e0b95f}
+.family-college .college-kicker{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:800}
+.family-college .college-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.family-college .college-cards article{padding:25px;background:#fff;border:1px solid #dfe8eb;border-radius:12px;box-shadow:0 10px 28px rgba(22,60,84,.07)}
+.family-college .college-cards article span{color:#177e89;font-weight:800;letter-spacing:1px}
+.family-college .college-cards h3{color:#163c54;margin:12px 0 8px}.family-college .college-cards p{color:#657486;margin:0}
+@media(max-width:760px){.family-college .college-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="loading" class="status"><div class="status-card"><p class="eyebrow dark">CRIPRI Technologies</p><h1>Loading union branch website</h1><p>Retrieving the union branch's public information. Please wait.</p></div></div>
+<div id="error" class="status hidden"><div class="status-card"><p class="eyebrow dark">CRIPRI Union Branch Website</p><h1 id="errorTitle">Website unavailable</h1><p id="errorText">We could not load this union branch website.</p><a class="btn btn-gold" href="./index.html">Visit CRIPRI platform</a></div></div>
+<div id="site" class="hidden">
+<div class="topbar"><div class="container"><span id="topName">Institution website</span><span id="topDescriptor">Official union branch information and updates</span></div></div>
+<header class="header"><div class="container header-inner">
+<a class="brand" href="#home"><span class="crest" id="crest">S</span><span><span id="schoolName">School name</span><small id="schoolMotto">Welcome to our school</small></span></a>
+<button class="menu" id="menuButton" aria-expanded="false">Menu</button>
+<nav class="nav" id="nav"><a id="navAbout" href="#about">About</a><a id="navFacilities" href="#facilities">Facilities</a><a id="navLeadership" href="#unionLeadership" class="hidden">Leadership</a><a href="#announcements">News & Notices</a><a id="navEvents" href="#events">Events</a><a id="navLive" href="#liveEvents">Live Events</a><a id="navVacancies" href="#vacancies">Vacancies</a><a id="navGallery" href="#gallery">Gallery</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main>
+<section class="hero" id="home"><div class="container hero-copy"><p class="eyebrow">Welcome to <span id="heroName">our school</span></p><h1 id="heroTitle">A place to learn, grow and achieve.</h1><p class="lead" id="heroMotto">A community committed to learning, character and opportunity.</p><a class="btn btn-gold" href="#about">Discover our school</a><a class="btn btn-outline" href="#announcements">Latest updates</a></div></section>
+<section class="content" id="about"><div class="container intro"><div><p class="eyebrow dark">Our school</p><h2 id="aboutTitle">A community where learners thrive.</h2><p class="section-lead" id="aboutLead">Learn more about our school.</p></div><div><p class="intro-copy" id="aboutCopy">Our school is committed to providing a supportive environment for learning, growth and achievement. Please contact the school for further information about its programmes and services.</p><div class="values"><div class="value"><strong>Learning</strong><span>Building knowledge and lifelong skills</span></div><div class="value"><strong>Character</strong><span>Encouraging responsibility and respect</span></div><div class="value"><strong>Community</strong><span>Working together for every learner</span></div></div></div></div></section>
+
+<section class="content tint hidden" id="unionLeadership"><div class="container"><p class="union-kicker">Accountability • Representation • Service</p><h2>Branch leadership & governance</h2><p class="section-lead">Meet the branch leadership and understand how members are represented.</p><div class="union-governance"><article><h3>Branch leadership</h3><p>Official names, roles, portfolios and approved photographs of current branch officials will be published here after confirmation by the branch.</p></article><article><h3>Governance & member representation</h3><p>Branch governance information, member meeting notices and approved committee details will be shared here to keep members informed.</p></article></div><p class="union-public-note">Leadership names and committee appointments are intentionally not guessed or copied from another branch. Contact the branch for the current official list.</p></div></section>
+<section class="content tint" id="facilities">
+  <div class="container">
+    <p class="eyebrow dark">Our campus and facilities</p>
+    <h2>A modern environment for learning and growth</h2>
+    <p class="section-lead">Explore the learning spaces, student amenities and shared facilities that support our school community.</p>
+    <div class="telwa-modern-gallery" id="telwaModernGallery">
+      <figure><img src="./images/Sunny%20School%20Courtyard%20Gathering-1.png?v=20261122" alt="Illustrative school courtyard and learner community" loading="lazy"><figcaption>Welcoming School Community</figcaption></figure>
+      <figure><img src="./images/Modern%20School%20Campus%20Entrance-2.png?v=20261122" alt="Illustrative modern school campus entrance" loading="lazy"><figcaption>Modern Campus Environment</figcaption></figure>
+      <figure><img src="./images/science-lab-hd.jpg?v=20261122" alt="AI-generated illustration of learners working in a science laboratory" loading="lazy"><figcaption>Science Laboratory</figcaption></figure>
+      <figure><img src="./images/computer-lab-hd.jpg?v=20261122" alt="AI-generated illustration of a school computer laboratory" loading="lazy"><figcaption>Computer Laboratory</figcaption></figure>
+      <figure><img src="./images/classroom-hd.jpg?v=20261122" alt="AI-generated illustration of a modern school classroom" loading="lazy"><figcaption>Modern Classroom</figcaption></figure>
+    </div>
+    <p class="telwa-photo-note" id="telwaPhotoNote">AI-generated illustrative images for website demonstration. They are not verified photographs of actual TELWA GIRLS facilities or learners.</p>
+    <div class="facilities-showcase" id="telwaCampusConcept">
+      <img src="./images/telwa-campus-concept.svg" alt="Illustrative school campus architectural concept" loading="lazy">
+      <div class="facilities-showcase-copy">
+        <p class="eyebrow dark">Campus overview</p>
+        <h3>Spaces that inspire possibility</h3>
+        <p>This architectural illustration is a visual concept for the school website. Replace it with an approved photograph or school-specific design when available.</p>
+      </div>
+    </div>
+    <div class="facility-grid-live">
+      <article class="facility-card-live"><img src="./images/facilities/classrooms.svg" alt="Illustrative modern classrooms" loading="lazy"><div class="facility-copy"><span class="facility-index">01 · LEARNING</span><h3>Modern Classrooms</h3><p>Bright, comfortable learning spaces designed to support focus and participation.</p></div></article>
+      <article class="facility-card-live"><img src="./images/facilities/science-labs.svg" alt="Illustrative science laboratories" loading="lazy"><div class="facility-copy"><span class="facility-index">02 · DISCOVERY</span><h3>Science Laboratories</h3><p>Purpose-designed practical learning spaces for science subjects.</p></div></article>
+      <article class="facility-card-live"><img src="./images/facilities/library.svg" alt="Illustrative library and reading centre" loading="lazy"><div class="facility-copy"><span class="facility-index">03 · KNOWLEDGE</span><h3>Library & Reading Centre</h3><p>A welcoming environment for reading, research and independent study.</p></div></article>
+      <article class="facility-card-live"><img src="./images/facilities/ict-centre.svg" alt="Illustrative ICT and computer centre" loading="lazy"><div class="facility-copy"><span class="facility-index">04 · TECHNOLOGY</span><h3>ICT & Computer Centre</h3><p>Digital learning spaces that build technology skills and confidence.</p></div></article>
+      <article class="facility-card-live"><img src="./images/facilities/hostels.svg" alt="Illustrative student hostels" loading="lazy"><div class="facility-copy"><span class="facility-index">05 · RESIDENCE</span><h3>Student Hostels</h3><p>A secure, supportive residential environment for learners.</p></div></article>
+      <article class="facility-card-live"><img src="./images/facilities/dining-hall.svg" alt="Illustrative dining hall" loading="lazy"><div class="facility-copy"><span class="facility-index">06 · COMMUNITY</span><h3>Dining Hall</h3><p>A spacious, clean setting for meals and student community.</p></div></article>
+      <article class="facility-card-live"><img src="./images/facilities/sports.svg" alt="Illustrative sports and recreation facilities" loading="lazy"><div class="facility-copy"><span class="facility-index">07 · WELLBEING</span><h3>Sports & Recreation</h3><p>Facilities that encourage fitness, teamwork and co-curricular achievement.</p></div></article>
+      <article class="facility-card-live"><img src="./images/facilities/administration.svg" alt="Illustrative administration block" loading="lazy"><div class="facility-copy"><span class="facility-index">08 · SUPPORT</span><h3>Administration Block</h3><p>A professional reception and administration environment.</p></div></article>
+    </div>
+    <p class="facility-disclaimer">Illustrative architectural concepts only. Schools should replace these examples with current, approved photographs of their own facilities before presenting them as existing campus facilities.</p>
+  </div>
+</section>
+
+<section class="content" id="collegeProgrammes" hidden><div class="container"><p class="college-kicker">Knowledge • Skills • Opportunity</p><h2>Learning that prepares you for what comes next.</h2><p class="section-lead">Explore academic programmes, practical training and student opportunities offered by this institution.</p><div class="college-cards"><article><span>01</span><h3>Academic programmes</h3><p>Discover courses, departments and areas of study.</p></article><article><span>02</span><h3>Admissions</h3><p>Find application information, entry requirements and important dates.</p></article><article><span>03</span><h3>Student experience</h3><p>Learn about student support, campus life and learning resources.</p></article></div></div></section><section class="content" id="unionServices" hidden><div class="container"><p class="union-kicker">Member-centred representation</p><h2>Stronger together. Better represented.</h2><p class="section-lead">Discover the support, representation and information available through your union branch.</p><div class="union-services"><article class="union-service"><div class="symbol">⚖️</div><h3>Representation & advocacy</h3><p>Information and support on workplace representation, employment matters and members’ collective interests.</p></article><article class="union-service"><div class="symbol">🤝</div><h3>Member welfare & support</h3><p>A point of connection for member concerns, welfare matters and guidance on available support.</p></article><article class="union-service"><div class="symbol">📚</div><h3>Professional development</h3><p>Updates and opportunities relating to professional growth, capacity building and member learning.</p></article><article class="union-service"><div class="symbol">📣</div><h3>News & communications</h3><p>Access official branch notices, important announcements, updates and member information.</p></article><article class="union-service"><div class="symbol">🗓️</div><h3>Meetings & activities</h3><p>Stay informed about branch meetings, member forums, events and scheduled activities.</p></article><article class="union-service"><div class="symbol">🪪</div><h3>Membership enquiries</h3><p>Contact the branch for guidance on membership, member records and the appropriate next steps.</p></article></div></div></section><section class="content tint" id="unionJoin" hidden><div class="container"><div class="union-join"><div><h2>Connected members. A stronger union.</h2><p>Contact the branch for membership enquiries, assistance or further information about union activities and services.</p></div><a class="btn btn-gold" id="unionContactButton" href="#contact">Contact the branch</a></div></div></section><section class="content tint" id="announcements"><div class="container"><p class="eyebrow dark">From the school</p><h2>News & announcements</h2><p class="section-lead">Notices and updates published by the school.</p><div class="cards" id="announcementList"><div class="empty">Loading announcements…</div></div></div></section>
+<section class="content" id="events"><div class="container"><p class="eyebrow dark">School calendar</p><h2>Upcoming events</h2><p class="section-lead">Activities and important dates from our school community.</p><div class="cards" id="eventList"><div class="empty">Loading events…</div></div></div></section>
+<section class="content tint hidden" id="liveEvents"><div class="container"><p class="eyebrow dark">Watch from anywhere</p><h2>CRIPRI LIVE EVENTS</h2><p class="section-lead">Watch school livestreams and join important moments online.</p><div class="cards" id="liveEventList"></div></div></section>
+<section class="content tint" id="vacancies"><div class="container"><p class="eyebrow dark">Join our community</p><h2>Vacancies & opportunities</h2><p class="section-lead">Opportunities published by the school.</p><div class="cards" id="vacancyList"><div class="empty">Loading vacancies…</div></div></div></section>
+<section class="content" id="gallery"><div class="container"><p class="eyebrow dark">Our community</p><h2>School gallery</h2><p class="section-lead">Photographs and media shared by the school.</p><div class="cards" id="galleryList"><div class="empty">Loading gallery…</div></div></div></section>
+<section class="content tint" id="contact"><div class="container contact"><div><p class="eyebrow dark">Get in touch</p><h2>Contact our school</h2><p class="section-lead">For enquiries, please use the school's official contact details.</p></div><div class="contact-panel"><div class="contact-row"><strong>School</strong><span id="contactName">—</span></div><div class="contact-row"><strong>Location</strong><span id="contactLocation">Contact the school for location details.</span></div>
+<div class="contact-row" id="phoneRow"><strong>Telephone</strong><span id="contactPhone">—</span></div>
+<div class="contact-row" id="emailRow"><strong>Email</strong><span id="contactEmail">—</span></div><div class="contact-row"><strong>Website address</strong><span id="contactSlug">—</span></div></div></div></section>
+</main>
+<footer class="footer"><div class="container"><span>© <span id="year"></span> <span id="footerName">School</span>. All rights reserved.</span><a href="./index.html">Powered by CRIPRI Technologies</a></div></footer>
+</div>
+<script>
+(async function(){
+  const SUPABASE_URL="https://dudrolmymjwphwivrlko.supabase.co";
+  const SUPABASE_KEY="sb_publishable_PLYgkSvgd79KTEHKh21o-g_CKgUTRTY";
+  const $=id=>document.getElementById(id);
+  const params=new URLSearchParams(location.search);
+  const querySlug=(params.get("slug")||"").trim().toLowerCase();
+  const suffix=".criprisolutions.co.ke";
+  const host=location.hostname.toLowerCase();
+  const hostSlug=host.endsWith(suffix)?host.slice(0,-suffix.length):"";
+  const validHostSlug=hostSlug&&!hostSlug.includes(".")&&/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(hostSlug)&&!["www","admin","api","mail","ftp"].includes(hostSlug);
+  const slug=querySlug||(validHostSlug?hostSlug:"");
+  // Keep TELWA-specific campus artwork off every other school's website.
+  const telwaCampusConcept=document.getElementById("telwaCampusConcept");
+  const telwaModernGallery=document.getElementById("telwaModernGallery");
+  const telwaPhotoNote=document.getElementById("telwaPhotoNote");
+  const facilityGrid=document.querySelector(".facility-grid-live");
+  const facilityDisclaimer=document.querySelector(".facility-disclaimer");
+  if(slug==="telwa-girls"){
+    if(telwaModernGallery)telwaModernGallery.style.display="grid";
+    if(telwaPhotoNote)telwaPhotoNote.style.display="block";
+    if(telwaCampusConcept)telwaCampusConcept.remove();
+    if(facilityGrid)facilityGrid.remove();
+    if(facilityDisclaimer)facilityDisclaimer.remove();
+  }else if(telwaCampusConcept){telwaCampusConcept.remove();}
+  const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const text=(id,value)=>$(id).textContent=value;
+  function fail(title,message){$("loading").classList.add("hidden");$("site").classList.add("hidden");text("errorTitle",title);text("errorText",message);$("error").classList.remove("hidden");}
+  function date(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat("en-KE",{dateStyle:"medium",timeStyle:"short"}).format(d);}
+  function render(id,rows,label,emptyText){
+    const target=$(id);target.replaceChildren();
+    if(!rows.length){const e=document.createElement("div");e.className="empty";e.textContent=emptyText;target.append(e);return;}
+    rows.forEach(r=>{
+      const card=document.createElement("article");card.className="item";
+      const type=document.createElement("span");type.className="type";type.textContent=label;
+      const title=document.createElement("h3");title.textContent=r.title||"School update";
+      const summary=document.createElement("p");summary.textContent=r.summary||r.body||"Contact the school for more information.";
+      if(r.media_path && /^https:\/\//i.test(r.media_path)){
+        if(/\.(mp4|webm)(\?|$)/i.test(r.media_path)){
+          const video=document.createElement("video");video.className="item-media";video.src=r.media_path;video.controls=true;video.preload="metadata";video.setAttribute("aria-label",r.title||"School video");card.append(video);
+        }else if(/\.(jpe?g|png|webp|gif)(\?|$)/i.test(r.media_path)){
+          const img=document.createElement("img");img.className="item-media";img.src=r.media_path;img.alt=r.title||"School photograph";img.loading="lazy";card.append(img);
+        }else{const mediaLink=document.createElement("a");mediaLink.href=r.media_path;mediaLink.target="_blank";mediaLink.rel="noopener noreferrer";mediaLink.textContent="View attached file";card.append(mediaLink);}
+      }
+      card.append(type,title,summary);
+      const when=r.event_start_at||r.publish_at||r.created_at;
+      if(when){const t=document.createElement("time");t.textContent=date(when);card.append(t);}
+      if(r.venue){const v=document.createElement("p");v.textContent="Venue: "+r.venue;card.append(v);}
+      if(r.application_deadline){const d=document.createElement("p");d.textContent="Application deadline: "+r.application_deadline;card.append(d);}
+      if(r.application_email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.application_email)){const a=document.createElement("a");a.href="mailto:"+r.application_email;a.textContent="Apply by email";a.className="more";card.append(a);}
+      if(r.application_url && /^https:\/\//i.test(r.application_url)){const a=document.createElement("a");a.href=r.application_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Application details";card.append(a);}
+      if(r.video_url && /^https:\/\//i.test(r.video_url)){const a=document.createElement("a");a.href=r.video_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Watch video";card.append(a);}
+      target.append(card);
+    });
+  }
+  try{
+    if(!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){fail("Union branch address required","Open this page with the union branch assigned slug, for example ?slug=kuppet-kericho-branch.");return;}
+    const {data:school,error:schoolError}=await supabase.from("schools").select("id,name,slug,status,institution_type,motto,description,welcome_message,physical_address,county,country,contact_phone,contact_email,logo_path,banner_path").eq("slug",slug).eq("status","active").maybeSingle();
+    if(schoolError)throw schoolError;
+    if(!school){fail("Union branch website not available",'No active union branch was found for "'+slug+'". Check the address or contact CRIPRI Technologies.');return;}
+    if(!["union","trade union"].includes((school.institution_type||"").toLowerCase())){fail("This is not a union website","This address belongs to a different institution type. Please use its correct public website link.");return;}
+    const {data:subscriptionValid,error:subscriptionError}=await supabase.rpc("is_school_website_subscription_valid",{p_school_id:school.id});
+    if(subscriptionError)throw subscriptionError;
+    if(subscriptionValid!==true){fail("Union website subscription inactive","This union branch website subscription is not currently active. Please contact CRIPRI Technologies.");return;}
+    const name=school.name||"School",motto=school.motto||"Learning • Growth • Opportunity";
+    const welcome=school.welcome_message||("Welcome to "+name+".");
+    const location=[school.physical_address,school.county,school.country].filter(Boolean).join(", ");
+    document.title=name+" | Official School Website";
+    ["topName","schoolName","heroName","contactName","footerName"].forEach(id=>text(id,name));
+    ["schoolMotto","heroMotto"].forEach(id=>text(id,motto));
+    text("aboutLead",welcome);text("aboutCopy",school.description||welcome);text("aboutTitle","Discover "+name);text("contactLocation",location||"Contact the school for location details.");
+    if(school.contact_phone){const phone=document.createElement("a");phone.href="tel:"+school.contact_phone;phone.textContent=school.contact_phone;$("contactPhone").replaceChildren(phone);}else $("phoneRow").classList.add("hidden");
+    if(school.contact_email){const email=document.createElement("a");email.href="mailto:"+school.contact_email;email.textContent=school.contact_email;$("contactEmail").replaceChildren(email);}else $("emailRow").classList.add("hidden");
+    if(school.logo_path){const logo=document.createElement("img");logo.src=school.logo_path;logo.alt=name+" logo";logo.className="brand-logo";$("crest").replaceChildren(logo);}
+    if(school.banner_path){$("home").classList.add("has-banner");$("home").style.backgroundImage="linear-gradient(105deg,rgba(7,35,58,.90),rgba(18,59,93,.56)),url("+JSON.stringify(school.banner_path)+")";}
+    text("heroTitle","Welcome to "+name);if(!school.logo_path)text("crest",name.charAt(0).toUpperCase());text("contactSlug",school.slug);text("year",String(new Date().getFullYear()));
+    // Institution design-family registry. Add new families here without changing
+    // the shared hosting, content, subscription or tenant-isolation engine.
+    const institutionType=(school.institution_type||"school").toLowerCase();
+    const designFamilyByType={
+      school:"school", college:"college", university:"college", tvet:"college", training_centre:"college",
+      union:"union", association:"union",
+      church:"faith", mosque:"faith", medical_facility:"healthcare", ngo:"nonprofit",
+      cooperative:"membership", company:"business", government:"public_service"
+    };
+    const designFamily=designFamilyByType[institutionType]||"custom";
+    document.body.dataset.institutionType=institutionType;
+    document.body.dataset.designFamily=designFamily;
+    document.body.classList.add("family-"+designFamily);
+    const isUnion=designFamily==="union";
+    const isCollege=designFamily==="college";
+    if(isCollege){
+      document.body.classList.add("college-site");
+      $("facilities").classList.add("hidden");
+      $("collegeProgrammes").hidden=false;
+      text("topDescriptor","Official college and tertiary institution information");
+      text("navAbout","About the institution");$("navFacilities").classList.add("hidden");
+      text("navEvents","Academic calendar");text("navLive","Live updates");text("navVacancies","Opportunities");text("navGallery","Campus life");
+      text("heroTitle","Knowledge, skills and opportunity for every learner.");
+      $("hero").querySelector(".btn-gold").textContent="Explore programmes";$("hero").querySelector(".btn-gold").href="#collegeProgrammes";
+      $("hero").querySelector(".btn-outline").textContent="Admissions & notices";
+      $("about").querySelector(".eyebrow").textContent="About our institution";
+      text("aboutTitle","Building knowledge. Developing skills. Opening opportunities.");
+      text("aboutLead",school.welcome_message||"Welcome to our institution. Explore programmes, admissions information and opportunities for learning and professional growth.");
+      text("aboutCopy",school.description||"We are committed to quality education, practical skills and lifelong learning. Contact the institution for programme details, admission requirements and current academic information.");
+      $("about").querySelector(".values").innerHTML='<div class="value"><strong>Knowledge</strong><span>Strong academic foundations</span></div><div class="value"><strong>Skills</strong><span>Practical and professional capability</span></div><div class="value"><strong>Opportunity</strong><span>Pathways to future achievement</span></div>';
+      $("contact").querySelector("h2").textContent="Contact the institution";
+      $("contact").querySelector(".section-lead").textContent="For admissions, programmes and general enquiries, use the official contact details below.";
+      $("events").querySelector("h2").textContent="Academic calendar & events";
+      $("vacancies").querySelector("h2").textContent="Careers & opportunities";
+      $("gallery").querySelector("h2").textContent="Campus life";
+      document.title=name+" | Official College Website";
+    }
+    if(isUnion){
+      document.body.classList.add("union-site");
+      $("facilities").classList.add("hidden");
+      $("unionServices").hidden=false;
+      $("unionJoin").hidden=false;
+      text("topDescriptor","Official union branch information, representation and member updates");
+      text("heroName",name);$("hero").querySelector(".eyebrow").firstChild.textContent="Welcome to your branch ";
+      text("navAbout","About the branch");$("navFacilities").classList.add("hidden");$("navLeadership").classList.remove("hidden");$("unionLeadership").classList.remove("hidden");
+      text("navEvents","Meetings & Events");text("navLive","Live Updates");text("navVacancies","Opportunities");text("navGallery","Branch Gallery");
+      text("heroTitle","A stronger voice for members. A stronger union together.");
+      $("hero").querySelector(".btn-gold").textContent="Explore member services";$("hero").querySelector(".btn-gold").href="#unionServices";
+      $("hero").querySelector(".btn-outline").textContent="Latest union notices";
+      text("aboutTitle","Your branch. Your voice. Our shared strength.");
+      text("aboutLead",school.welcome_message||"Welcome to your union branch. Find official information, member updates, meetings and ways to connect with your representatives.");
+      text("aboutCopy",school.description||"The branch brings members together, supports their collective interests and provides a channel for communication, representation and member engagement. Contact the branch for current services, membership guidance and official information.");
+      $("about").querySelector(".eyebrow").textContent="About the branch";
+      $("about").querySelector(".values").innerHTML='<div class="value"><strong>Unity</strong><span>Members standing together</span></div><div class="value"><strong>Representation</strong><span>A collective voice for members</span></div><div class="value"><strong>Service</strong><span>Information, support and connection</span></div>';
+      $("unionContactButton").href=school.contact_email?"mailto:"+school.contact_email:"#contact";
+      text("schoolMotto",motto||"Unity • Representation • Service");
+      document.title=name+" | Official Union Branch Website";
+      $("contact").querySelector("h2").textContent="Contact your union branch";
+      $("contact").querySelector(".section-lead").textContent="For membership enquiries, representation and branch information, use the official contact details below.";
+      $("announcements").querySelector(".eyebrow").textContent="Branch communications";
+      $("announcements").querySelector("h2").textContent="Union news & official notices";
+      $("announcements").querySelector(".section-lead").textContent="Read notices, updates and information published for members by the branch.";
+      $("events").querySelector(".eyebrow").textContent="Branch calendar";$("events").querySelector("h2").textContent="Meetings & upcoming activities";
+      $("events").querySelector(".section-lead").textContent="Keep track of branch meetings, member forums and upcoming activities.";
+      $("vacancies").querySelector("h2").textContent="Member opportunities";$("vacancies").querySelector(".section-lead").textContent="Opportunities and notices shared with members.";
+      $("gallery").querySelector("h2").textContent="Union in action";$("gallery").querySelector(".section-lead").textContent="Photos and media from branch activities and member events.";
+    }
+
+    const {data:records,error}=await supabase.from("school_content_items").select("id,content_type,title,summary,body,venue,event_start_at,application_deadline,application_email,application_url,video_url,media_path,status,publish_at,created_at").eq("school_id",school.id).in("status",["published","scheduled"]).or("publish_at.is.null,publish_at.lte."+new Date().toISOString()).order("created_at",{ascending:false});
+    if(error)throw error;
+    const rows=records||[];
+    render("announcementList",rows.filter(r=>["announcement","live_update","live_stream"].includes(r.content_type)),designFamily==="union"?"Branch notice":"News & announcement",designFamily==="union"?"No branch notices have been published yet.":"No published announcements at the moment.");
+    render("eventList",rows.filter(r=>r.content_type==="event"),designFamily==="union"?"Branch activity":"Institution event",designFamily==="union"?"No branch meetings or activities have been published yet.":"No upcoming events have been published yet.");
+    const {data:liveEvents,error:liveEventsError}=await supabase.from("school_live_events")
+      .select("title,description,starts_at,public_token,status")
+      .eq("school_id",school.id)
+      .in("status",["scheduled","live"])
+      .order("starts_at",{ascending:true});
+    if(liveEventsError)throw liveEventsError;
+    const liveSection=$("liveEvents"),liveTarget=$("liveEventList");
+    liveTarget.replaceChildren();
+    if(liveEvents&&liveEvents.length){
+      liveSection.classList.remove("hidden");
+      liveEvents.forEach(ev=>{
+        const card=document.createElement("article");card.className="item";
+        const type=document.createElement("span");type.className="type";type.textContent=ev.status==="live"?"LIVE NOW":"Upcoming livestream";
+        const title=document.createElement("h3");title.textContent=ev.title;
+        const description=document.createElement("p");description.textContent=ev.description||(designFamily==="union"?"Join this union branch event online.":"Join this school event online.");
+        const when=document.createElement("time");when.textContent=date(ev.starts_at);
+        const link=document.createElement("a");link.className="btn btn-gold";
+        link.href=new URL("live-event.html?event="+encodeURIComponent(ev.public_token),location.href).href;
+        link.textContent=ev.status==="live"?"WATCH LIVE":"View event";
+        card.append(type,title,description,when,link);liveTarget.append(card);
+      });
+    }else{liveSection.classList.add("hidden");}
+
+    render("vacancyList",rows.filter(r=>r.content_type==="vacancy"),designFamily==="union"?"Member opportunity":"Opportunity",designFamily==="union"?"There are no current member opportunities or notices.":"There are no current vacancies or opportunities.");
+    render("galleryList",rows.filter(r=>r.content_type==="gallery"),designFamily==="union"?"Branch activity":"Gallery",designFamily==="union"?"Branch activity photos and media will appear here when published.":"Gallery items will appear here when published.");
+    $("loading").classList.add("hidden");$("site").classList.remove("hidden");
+  }catch(err){console.error("Public website error:",err);fail("Unable to load union branch website","The public website could not retrieve its information. Please try again later.");}
+  const menu=$("menuButton"),nav=$("nav");
+  menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
+  nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}));
+})();
+</script>
+</body>
+</html>
