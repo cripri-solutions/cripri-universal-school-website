@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KUPPET | Branch Live Events Manager</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<style>
+:root{--navy:#10233f;--blue:#1769aa;--light:#f3f6fb;--green:#15966b;--text:#26364b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:var(--text)}
+header{background:var(--navy);color:white;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+main{max-width:1100px;margin:28px auto;padding:0 16px}.panel{background:white;border-radius:12px;padding:20px;margin:18px 0;box-shadow:0 2px 12px #10233f12}
+h1,h2{color:var(--navy)}label{display:block;font-weight:bold;margin:13px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}textarea{min-height:90px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:7px;padding:11px 15px;font-weight:bold;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#e8eef6;color:var(--text)}.success{background:var(--green);color:white}.danger{background:#fee2e2;color:#991b1b}
+.muted{color:#64748b}.notice{background:#eef5ff;border-left:4px solid var(--blue);padding:12px;border-radius:5px;margin:14px 0}.message{font-weight:bold;margin:12px 0;white-space:pre-wrap}
+.event{border:1px solid #e2e8f0;border-radius:9px;padding:15px;margin:12px 0}.event h3{margin:0 0 8px}.pill{font-size:12px;font-weight:bold;text-transform:uppercase;background:#e2e8f0;padding:5px 8px;border-radius:20px}
+.hidden{display:none!important}a{color:var(--blue);overflow-wrap:anywhere}
+@media(max-width:620px){.grid{grid-template-columns:1fr}main{margin:16px auto}header{padding:15px}}
+</style>
+</head>
+<body>
+<header><div><strong>KUPPET BRANCH LIVE EVENTS</strong><div id="schoolLabel" class="muted" style="color:#cbd5e1">KUPPET branch livestream management</div></div><div class="actions"><a href="union-admin.html" style="color:white;align-self:center">Back to Branch Dashboard</a><button id="signOut" class="secondary hidden">Sign out</button></div></header>
+<main>
+<section id="loginPanel" class="panel">
+<h1>Branch Administrator Login</h1><p class="muted">Sign in with your authorised KUPPET branch administrator account.</p>
+<form id="loginForm"><label>Email address</label><input id="email" type="email" autocomplete="username" required><label>Password</label><input id="password" type="password" autocomplete="current-password" required><div class="actions"><button class="primary" id="loginBtn">Sign in</button></div><p id="loginMessage" class="message" role="status"></p></form>
+</section>
+<div id="workspace" class="hidden">
+<section class="panel">
+<h1>Create a livestream event</h1>
+<p class="muted">Use the branch's own YouTube channel. CRIPRI never asks for or stores the school's YouTube password.</p>
+<form id="eventForm">
+<div class="grid"><div><label for="eventTitle">Event title</label><input id="eventTitle" maxlength="180" required placeholder="e.g. Annual Prize Giving Day"></div><div><label for="startAt">Start date and time</label><input id="startAt" type="datetime-local" required></div></div>
+<label for="eventDescription">Description</label><textarea id="eventDescription" maxlength="5000" placeholder="Tell parents and visitors about this event"></textarea>
+<label for="youtubeUrl">YouTube livestream or scheduled stream URL</label><input id="youtubeUrl" type="url" required placeholder="https://www.youtube.com/live/...">
+<div class="notice">Save as draft while preparing. Set to Scheduled when the public viewing page is ready. Set to Live when the broadcast begins.</div>
+<label for="eventStatus">Publication status</label><select id="eventStatus"><option value="draft">Save as draft (private)</option><option value="scheduled">Publish scheduled event</option></select>
+<div class="actions"><button class="primary" id="saveEvent">Save event</button><button type="reset" class="secondary">Clear form</button></div><p id="formMessage" class="message" role="status"></p>
+</form>
+</section>
+<section class="panel"><h2>Your school's livestreams</h2><p class="muted">Only events belonging to your school appear here.</p><div id="eventList">Loading events…</div><p id="listMessage" class="message" role="status"></p></section>
+</div>
+</main>
+<script>
+const supabase=window.supabase.createClient('https://dudrolmymjwphwivrlko.supabase.co','sb_publishable_PLYgkSvgd79KTEHKh21o-g_CKgUTRTY');
+const $=id=>document.getElementById(id);let user=null,school=null,membership=null;
+function say(id,msg){$(id).textContent=msg}
+function safeText(tag,text,className){const el=document.createElement(tag);el.textContent=text||'';if(className)el.className=className;return el}
+function publicUrl(token){return new URL('live-event.html?event='+encodeURIComponent(token),location.href).href}
+function getEmbedUrl(raw){let u;try{u=new URL(raw)}catch{return null}const host=u.hostname.toLowerCase();let id='';
+if(host==='youtu.be'){id=u.pathname.split('/').filter(Boolean)[0]||''}
+else if(host==='youtube.com'||host==='www.youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'){if(u.pathname==='/watch')id=u.searchParams.get('v')||'';else if(/^\/(live|embed|shorts)\//.test(u.pathname))id=u.pathname.split('/')[2]||''}
+if(!/^[A-Za-z0-9_-]{6,}$/.test(id))return null;return 'https://www.youtube-nocookie.com/embed/'+id}
+async function loadEvents(){const {data,error}=await supabase.from('school_live_events').select('id,title,description,starts_at,youtube_url,public_token,status,created_at').eq('school_id',school.id).order('starts_at',{ascending:false});if(error)throw error;const root=$('eventList');root.replaceChildren();if(!data.length){root.append(safeText('p','No livestream events yet.'));return}for(const ev of data){const card=document.createElement('article');card.className='event';const top=document.createElement('div');top.style.display='flex';top.style.justifyContent='space-between';top.style.gap='10px';top.append(safeText('h3',ev.title),safeText('span',ev.status,'pill'));card.append(top,safeText('p',new Date(ev.starts_at).toLocaleString()),safeText('p',ev.description||''));const link=document.createElement('a');link.href=publicUrl(ev.public_token);link.textContent='Open public viewing page';link.target='_blank';link.rel='noopener';card.append(link);const controls=document.createElement('div');controls.className='actions';for(const [label,status] of [['Publish scheduled','scheduled'],['Mark LIVE','live'],['Mark ended','ended'],['Return to draft','draft'],['Cancel event','cancelled']]){const b=document.createElement('button');b.className=status==='live'?'success':'secondary';b.textContent=label;b.addEventListener('click',()=>changeStatus(ev,status));controls.append(b)}const copy=document.createElement('button');copy.className='primary';copy.textContent='Copy public link';copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(publicUrl(ev.public_token));say('listMessage','Public link copied. Share it with parents and visitors.')}catch{say('listMessage',publicUrl(ev.public_token))}});controls.append(copy);card.append(controls);root.append(card)}}
+async function changeStatus(ev,status){const {error}=await supabase.from('school_live_events').update({status,updated_by:user.id}).eq('id',ev.id).eq('school_id',school.id);if(error){say('listMessage','Update failed: '+error.message);return}say('listMessage','Event status updated.');await loadEvents()}
+async function openWorkspace(){
+const {data:{user:authUser},error:authError}=await supabase.auth.getUser();
+if(authError)throw authError;if(!authUser)return;user=authUser;
+const {data:members,error}=await supabase.from('school_memberships').select('school_id,user_id,role').eq('user_id',user.id);
+if(error)throw error;if(!members||!members.length)throw new Error('No branch administrator membership is assigned. Contact CRIPRI.');
+const allowed=members.filter(m=>['school_admin','content_editor'].includes(m.role));
+const ids=[...new Set(allowed.map(m=>m.school_id))];if(!ids.length)throw new Error('This account has no authorised branch website role.');
+const {data:branches,error:bError}=await supabase.from('schools').select('id,name,status,institution_type').in('id',ids).in('institution_type',['union','trade union']);
+if(bError)throw bError;
+const eligible=allowed.filter(m=>(branches||[]).some(b=>b.id===m.school_id));
+if(eligible.length!==1)throw new Error('This account must be assigned to exactly one union branch. School accounts cannot access KUPPET livestream management.');
+membership=eligible[0];const s=(branches||[]).find(b=>b.id===membership.school_id);
+if(!s||s.status!=='active')throw new Error('This union branch account is not active.');
+school=s;$('schoolLabel').textContent=s.name+' · Branch Live Events';$('loginPanel').classList.add('hidden');$('workspace').classList.remove('hidden');$('signOut').classList.remove('hidden');await loadEvents()
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;say('loginMessage','Signing in…');try{const {error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await openWorkspace()}catch(err){say('loginMessage',err.message)}finally{$('loginBtn').disabled=false}});
+$('eventForm').addEventListener('submit',async e=>{e.preventDefault();const url=$('youtubeUrl').value.trim();if(!getEmbedUrl(url)){say('formMessage','Please enter a valid YouTube video, live, or scheduled stream URL.');return}const button=$('saveEvent');button.disabled=true;try{const starts=new Date($('startAt').value);if(Number.isNaN(starts.getTime()))throw new Error('Enter a valid event date and time.');const {error}=await supabase.from('school_live_events').insert({school_id:school.id,title:$('eventTitle').value.trim(),description:$('eventDescription').value.trim()||null,starts_at:starts.toISOString(),youtube_url:url,status:$('eventStatus').value,created_by:user.id,updated_by:user.id});if(error)throw error;say('formMessage','Event saved. A unique public link has been generated.');$('eventForm').reset();await loadEvents()}catch(err){say('formMessage','Could not save event: '+err.message)}finally{button.disabled=false}});
+$('signOut').addEventListener('click',async()=>{await supabase.auth.signOut();location.reload()});
+supabase.auth.getSession().then(async({data,error})=>{if(error){say('loginMessage',error.message);return}if(data.session){try{await openWorkspace()}catch(err){say('loginMessage',err.message)}}});
+</script>
+</body>
+</html>
