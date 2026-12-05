@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Complete administrator account | CRIPRI</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#f3f6fb;color:#26364b;font-family:Arial,sans-serif}
+    main{width:min(100%,480px);padding:30px;background:#fff;border:1px solid #e1e8ef;border-radius:14px;box-shadow:0 12px 36px rgba(16,35,63,.08)}
+    .brand{font-weight:800;letter-spacing:.04em;color:#10233f}.brand span{color:#1769aa}
+    h1{margin:25px 0 8px;color:#10233f;font-size:1.65rem}
+    p{line-height:1.55;color:#64748b}
+    label{display:block;margin:17px 0 7px;font-weight:700;font-size:.9rem}
+    input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+    button{width:100%;margin-top:22px;padding:13px;border:0;border-radius:8px;background:#1769aa;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}
+    #status{min-height:24px;margin-top:15px;font-size:.9rem}
+    .error{color:#b42318}.success{color:#137547}
+    .hidden{display:none}
+    footer{margin-top:24px;padding-top:15px;border-top:1px solid #edf1f5;color:#8491a3;font-size:.78rem}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand">CRIPRI <span>TECHNOLOGIES</span></div>
+  <h1>Complete your administrator account</h1>
+  <p id="intro">Your institution has invited you to administer its CRIPRI website. Confirm your name and create a secure password to activate your account.</p>
+
+  <form id="setupForm" class="hidden">
+    <label for="fullName">Full name</label>
+    <input id="fullName" name="fullName" autocomplete="name" maxlength="120" required>
+    <label for="password">Create password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required>
+    <label for="confirmPassword">Confirm password</label>
+    <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="10" required>
+    <button id="submitButton" type="submit">Create account and continue</button>
+  </form>
+
+  <p id="status" role="status" aria-live="polite">Verifying your invitation…</p>
+  <footer>CRIPRI Technologies · Secure institution administration</footer>
+</main>
+
+<script type="module">
+  const SUPABASE_URL = "https://dudrolmymjwphwivrlko.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_PLYgkSvgd79KTEHKh21o-g_CKgUTRTY";
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const queryParams = new URLSearchParams(window.location.search);
+  const invitationType = (hashParams.get("type") || queryParams.get("type") || "").toLowerCase();
+
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
+  });
+  const form = document.getElementById("setupForm");
+  const status = document.getElementById("status");
+  const submitButton = document.getElementById("submitButton");
+  let invitedUser = null;
+
+  function showStatus(message, kind = "") {
+    status.textContent = message;
+    status.className = kind;
+  }
+
+  async function initialiseInvitation() {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    const user = data.session?.user;
+    const metadata = user?.user_metadata || {};
+    const hasInvitationContext =
+      invitationType === "invite" ||
+      Boolean(metadata.invited_school_id || metadata.invited_for_school);
+
+    if (!user || !hasInvitationContext) {
+      document.getElementById("intro").textContent =
+        "This invitation link is invalid, expired, or has already been used. Ask the CRIPRI administrator who invited you to send a new invitation. You do not need to register the institution again.";
+      showStatus("Invitation could not be verified. No institution registration is required.", "error");
+      return;
+    }
+
+    invitedUser = user;
+    document.getElementById("fullName").value =
+      metadata.full_name || metadata.name || user.email?.split("@")[0] || "";
+    form.classList.remove("hidden");
+    showStatus("Invitation verified for " + (user.email || "your email address") + ".", "success");
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const fullName = document.getElementById("fullName").value.trim();
+    const password = document.getElementById("password").value;
+    const confirmation = document.getElementById("confirmPassword").value;
+
+    if (!invitedUser) {
+      showStatus("Your invitation session is no longer valid. Request a new invitation.", "error");
+      return;
+    }
+    if (!fullName) {
+      showStatus("Enter your full name.", "error");
+      return;
+    }
+    if (password.length < 10) {
+      showStatus("Use a password containing at least 10 characters.", "error");
+      return;
+    }
+    if (password !== confirmation) {
+      showStatus("The passwords do not match.", "error");
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Creating your account…";
+    showStatus("Securing your administrator account…");
+
+    try {
+      const existingMetadata = invitedUser.user_metadata || {};
+      const { error } = await supabase.auth.updateUser({
+        password,
+        data: { ...existingMetadata, full_name: fullName, account_setup_completed: true }
+      });
+      if (error) throw error;
+
+      showStatus("Account created. Opening your institution dashboard…", "success");
+      window.history.replaceState({}, document.title, window.location.pathname);
+      window.location.replace("/school-website-manager.html");
+    } catch (error) {
+      console.error("Administrator account setup failed:", error);
+      showStatus("Account setup failed: " + (error?.message || "Please request a new invitation."), "error");
+      submitButton.disabled = false;
+      submitButton.textContent = "Create account and continue";
+    }
+  });
+
+  initialiseInvitation().catch(error => {
+    console.error("Invitation verification failed:", error);
+    document.getElementById("intro").textContent =
+      "We could not verify this invitation. Ask the CRIPRI administrator who invited you to send a new invitation. Do not submit a new institution registration.";
+    showStatus("Invitation verification failed: " + (error?.message || "Unknown error"), "error");
+  });
+</script>
+</body>
+</html>
