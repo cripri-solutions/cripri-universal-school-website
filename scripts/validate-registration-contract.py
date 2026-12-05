@@ -154,7 +154,7 @@ for edge_path in (
     assert '"Access-Control-Allow-Origin": "https://criprisolutions.co.ke"' in edge_source, (
         f"Canonical CORS origin missing from {edge_path}."
     )
-    assert "https://criprisolutions.co.ke/school-website-manager.html" in edge_source, (
+    assert "https://criprisolutions.co.ke/admin-account-setup.html" in edge_source, (
         f"Canonical manager invitation redirect missing from {edge_path}."
     )
     assert "cripri-solutions.github.io" not in edge_source, (
@@ -358,7 +358,7 @@ super_admin = Path("super-admin-dashboard.html").read_text(encoding="utf-8")
 assert '["institution_admin", "school_admin", "content_editor"]' in admin_management, "Institution administrator role is not accepted by the protected management function."
 assert 'value="institution_admin"' in super_admin, "Super Admin must be able to invite an institution administrator."
 assert "institution_admin','school_admin','content_editor" in super_admin, "Super Admin role changes must preserve the institution administrator role."
-assert 'https://criprisolutions.co.ke/school-website-manager.html' in admin_management, "Administrator invitations must use the canonical manager URL."
+assert 'https://criprisolutions.co.ke/admin-account-setup.html' in admin_management, "Administrator invitations must use the canonical manager URL."
 print("Institution administrator provisioning contract passed.")
 
 
