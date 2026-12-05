@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
       let invitationSent = false;
 
       if (!userId) {
-        const redirectTo = "https://criprisolutions.co.ke/school-website-manager.html";
+        const redirectTo = "https://criprisolutions.co.ke/admin-account-setup.html";
         const { data: inviteData, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
           redirectTo,
           data: { invited_for_school: schoolId, invited_role: "school_admin" },
