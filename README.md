@@ -5,7 +5,7 @@ The public entry point for the CRIPRI Universal School Website platform, maintai
 ## Public website
 
 - Live landing page: https://cripri-solutions.github.io/cripri-universal-school-website/
-- Institution application: https://cripri-solutions.github.io/cripri-universal-school-website/register-institution.html
+- Institution application: https://cripri-solutions.github.io/cripri-universal-school-website/school-registration.html
 - Source repository: https://github.com/cripri-solutions/cripri-universal-school-website
 
 ## Current implementation status
@@ -28,11 +28,11 @@ A successful GitHub Pages deployment confirms that the static site was published
 ## Repository contents
 
 - `index.html` — public platform landing page.
-- `register-institution.html` — institution application form using the Supabase JavaScript client and the project's publishable key.
+- `school-registration.html` — canonical institution application form; `register-institution.html` forwards here using the Supabase JavaScript client and the project's publishable key.
 - `style.css` — shared responsive styles.
 - `supabase/migrations/` — versioned baseline database schema and row-level security policies.
-- `super-admin-preview.html`, `registration-review-preview.html`, `portal-preview.html` and other `*-preview.html` files — interface demonstrations; treat them as previews unless their backend integration is independently verified.
-- `school-website.manager.html` and related school pages — school website/interface implementation files requiring end-to-end verification before production use.
+- `super-admin-dashboard.html` — canonical Super Admin workspace; `super-admin-preview.html` forwards to it. Retired preview routes forward to the relevant current page.
+- `school-website-manager.html` and its token-preserving compatibility route `school-website.manager.html` — school website/interface implementation files requiring end-to-end verification before production use.
 - `docs/backend-security-plan.md` — current backend security boundaries and outstanding verification work.
 - `firestore.rules` and `firebase.json` — legacy Firebase draft/configuration files; Supabase is the selected backend for this platform. Do not deploy these Firebase files as part of this release without a separate approved decision.
 
