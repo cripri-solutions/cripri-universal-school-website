@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
         type: "invite",
         email,
         options: {
-          redirectTo: "https://criprisolutions.co.ke/school-website-manager.html",
+          redirectTo: "https://criprisolutions.co.ke/admin-account-setup.html",
           data: { invited_school_id: schoolId, invited_role: role },
         },
       });
