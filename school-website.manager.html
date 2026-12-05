@@ -908,7 +908,7 @@ async function initialiseWorkspace() {
 
   currentRole = membership.role;
 
-  if(!['school_admin','content_editor'].includes(currentRole)) {
+  if(!['institution_admin','school_admin','content_editor'].includes(currentRole)) {
 
     await supabase.auth.signOut();
 
@@ -935,7 +935,7 @@ async function initialiseWorkspace() {
   currentSchool = school;
   populateSchoolProfile();
 
-  if(currentRole !== 'school_admin') {
+  if(!['institution_admin','school_admin'].includes(currentRole)) {
     $('profileForm').querySelectorAll('input,textarea,button')
       .forEach(control => control.disabled = true);
 
@@ -1029,7 +1029,7 @@ $('profileForm').addEventListener('submit',async event => {
 
   event.preventDefault();
 
-  if(currentRole !== 'school_admin') {
+  if(!['institution_admin','school_admin'].includes(currentRole)) {
     message('profileMessage','Only the School Admin can update the school profile.');
     return;
   }
@@ -1132,7 +1132,7 @@ async function loadContent() {
   renderRecoveryBin();
 
   const recoveryToggle = $('toggleRecoveryBin');
-  if (recoveryToggle) recoveryToggle.hidden = currentRole !== 'school_admin';
+  if (recoveryToggle) recoveryToggle.hidden = !['institution_admin','school_admin'].includes(currentRole);
 
   message(
     'contentMessage',
@@ -1275,7 +1275,7 @@ function renderContent() {
 
     actions.appendChild(edit);
 
-    if(currentRole === 'school_admin') {
+    if(['institution_admin','school_admin'].includes(currentRole)) {
       const remove = document.createElement('button');
       remove.className = 'danger';
       remove.textContent = 'Delete';
@@ -1344,7 +1344,7 @@ function renderItems(records,elementId) {
 
     article.append(heading,description,status,edit);
 
-    if(currentRole === 'school_admin') {
+    if(['institution_admin','school_admin'].includes(currentRole)) {
       const remove = document.createElement('button');
       remove.className = 'danger';
       remove.textContent = 'Delete';
@@ -1672,7 +1672,7 @@ async function archiveContent(id) {
 // ======================================================
 
 async function deleteContent(record) {
-  if(currentRole !== 'school_admin') {
+  if(!['institution_admin','school_admin'].includes(currentRole)) {
     alert('Only the School Admin can move content to the Recovery Bin.');
     return;
   }
@@ -1722,7 +1722,7 @@ function renderRecoveryBin() {
     const date = document.createElement('td');
     date.textContent = formatDate(record.updated_at || record.created_at);
     const actions = document.createElement('td');
-    if(currentRole === 'school_admin') {
+    if(['institution_admin','school_admin'].includes(currentRole)) {
       const restore = document.createElement('button');
       restore.className = 'secondary';
       restore.textContent = 'Restore as Draft';
@@ -1742,7 +1742,7 @@ function renderRecoveryBin() {
 }
 
 async function restoreContent(record) {
-  if(currentRole !== 'school_admin' || !record || !record.id || !currentSchool) {
+  if(!['institution_admin','school_admin'].includes(currentRole) || !record || !record.id || !currentSchool) {
     alert('School administrator access is required.');
     return;
   }
@@ -1766,7 +1766,7 @@ async function restoreContent(record) {
 }
 
 async function permanentlyDeleteContent(record) {
-  if(currentRole !== 'school_admin' || !record || !record.id || !currentSchool) {
+  if(!['institution_admin','school_admin'].includes(currentRole) || !record || !record.id || !currentSchool) {
     alert('School administrator access is required.');
     return;
   }

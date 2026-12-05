@@ -123,7 +123,7 @@
 
       showStatus("Account created. Opening your institution dashboard…", "success");
       window.history.replaceState({}, document.title, window.location.pathname);
-      window.location.replace("/school-website-manager.html");
+      window.location.replace("/school-website.manager.html");
     } catch (error) {
       console.error("Administrator account setup failed:", error);
       showStatus("Account setup failed: " + (error?.message || "Please request a new invitation."), "error");
