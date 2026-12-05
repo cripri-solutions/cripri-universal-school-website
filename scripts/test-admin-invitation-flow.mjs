@@ -52,3 +52,24 @@ test("email delivery uncertainty is not reported as success", () => {
   assert.match(invite, /email_delivery: "failed"/);
   assert.match(invite, /email_delivery: "accepted"/);
 });
+
+test("both administrator invitation handlers redirect to the dedicated account setup page", async () => {
+  const { readFileSync } = await import("node:fs");
+  const handlers = [
+    readFileSync(new URL("../supabase/functions/school-admin-management/index.ts", import.meta.url), "utf8"),
+    readFileSync(new URL("../supabase/functions/super-admin-administrators/index.ts", import.meta.url), "utf8"),
+  ];
+  for (const handler of handlers) {
+    assert.match(handler, /https:\/\/criprisolutions\.co\.ke\/admin-account-setup\.html/);
+    assert.doesNotMatch(handler, /redirectTo:\s*["']https:\/\/criprisolutions\.co\.ke\/school-website-manager\.html/);
+  }
+});
+
+test("the dedicated invitation setup page creates a password and never opens institution registration", async () => {
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync(new URL("../admin-account-setup.html", import.meta.url), "utf8");
+  assert.match(page, /supabase\.auth\.updateUser\(\{\s*password/);
+  assert.match(page, /account_setup_completed: true/);
+  assert.match(page, /school-website-manager\.html/);
+  assert.doesNotMatch(page, /school-registration\.html/);
+});
