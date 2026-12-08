@@ -907,10 +907,17 @@ $('passwordRecoveryForm').addEventListener('submit', async event => {
     if (error) throw error;
     currentUser = data.user;
     window.history.replaceState({}, document.title, window.location.pathname);
-    message('recoveryMessage','Password updated successfully. Opening your school workspace...');
     $('passwordRecoveryPanel').classList.add('hidden');
     $('loginForm').classList.remove('hidden');
-    await initialiseWorkspace();
+    message('recoveryMessage','Password updated successfully.');
+
+    try {
+      await initialiseWorkspace();
+    } catch (workspaceError) {
+      console.error('Workspace opening failed after password update:', workspaceError);
+      message('recoveryMessage','Your password was updated successfully, but the school workspace could not open: ' + workspaceError.message);
+      $('passwordRecoveryPanel').classList.remove('hidden');
+    }
   } catch (error) {
     console.error('Password recovery failed:', error);
     message('recoveryMessage','Password could not be updated: ' + error.message);
