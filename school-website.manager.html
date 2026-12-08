@@ -275,8 +275,24 @@ footer {
         <button class="primary" id="loginButton" type="submit">Sign In</button>
       </div>
 
-      <p id="loginMessage" class="message"></p>
+      <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
+      <p><button type="button" class="secondary" id="forgotPasswordButton">Forgot Password?</button></p>
     </form>
+
+    <div id="passwordRecoveryPanel" class="hidden">
+      <h2>Reset Your Password</h2>
+      <p class="muted">Choose a new password for your school manager account.</p>
+      <form id="passwordRecoveryForm">
+        <label for="recoveryPassword">New Password</label>
+        <input id="recoveryPassword" type="password" autocomplete="new-password" minlength="10" required>
+        <label for="recoveryPasswordConfirm">Confirm New Password</label>
+        <input id="recoveryPasswordConfirm" type="password" autocomplete="new-password" minlength="10" required>
+        <div class="actions">
+          <button class="primary" id="recoverySaveButton" type="submit">Save New Password</button>
+        </div>
+        <p id="recoveryMessage" class="message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
 
     <div id="invitationSetupPanel" class="hidden">
       <h2>Complete Your Administrator Account</h2>
@@ -700,7 +716,7 @@ const $ = id => document.getElementById(id);
 const initialHashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
 const initialQueryParams = new URLSearchParams(window.location.search);
 const invitationType = (initialHashParams.get('type') || initialQueryParams.get('type') || '').toLowerCase();
-const invitationFlow = ['invite', 'recovery'].includes(invitationType);
+const invitationFlow = invitationType === 'invite';
 
 let currentUser = null;
 let currentSchool = null;
@@ -828,6 +844,80 @@ $('loginForm').addEventListener('submit', async event => {
 
   }
 
+});
+
+// ======================================================
+// PASSWORD RECOVERY
+// ======================================================
+
+function showPasswordRecovery() {
+  $('loginForm').classList.add('hidden');
+  $('invitationSetupPanel').classList.add('hidden');
+  $('passwordRecoveryPanel').classList.remove('hidden');
+  message('recoveryMessage','Enter and confirm your new password.');
+}
+
+$('forgotPasswordButton').addEventListener('click', async () => {
+  const email = $('email').value.trim();
+  if (!email) {
+    message('loginMessage','Enter your registered email address first, then select Forgot Password.');
+    $('email').focus();
+    return;
+  }
+
+  const button = $('forgotPasswordButton');
+  button.disabled = true;
+  button.textContent = 'Sending reset email...';
+  message('loginMessage','Requesting a secure password-reset email...');
+
+  try {
+    const redirectTo = new URL('school-website.manager.html', window.location.href).href;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+    message('loginMessage','If an account exists for this email, a password-reset link has been sent. Check your inbox and spam folder.');
+  } catch (error) {
+    message('loginMessage','Could not request password reset: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Forgot Password?';
+  }
+});
+
+$('passwordRecoveryForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const password = $('recoveryPassword').value;
+  const confirmation = $('recoveryPasswordConfirm').value;
+  const button = $('recoverySaveButton');
+
+  if (password.length < 10) {
+    message('recoveryMessage','Use a password with at least 10 characters.');
+    return;
+  }
+  if (password !== confirmation) {
+    message('recoveryMessage','The passwords do not match.');
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Saving password...';
+  message('recoveryMessage','Updating your password securely...');
+
+  try {
+    const { data, error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    currentUser = data.user;
+    window.history.replaceState({}, document.title, window.location.pathname);
+    message('recoveryMessage','Password updated successfully. Opening your school workspace...');
+    $('passwordRecoveryPanel').classList.add('hidden');
+    $('loginForm').classList.remove('hidden');
+    await initialiseWorkspace();
+  } catch (error) {
+    console.error('Password recovery failed:', error);
+    message('recoveryMessage','Password could not be updated: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Save New Password';
+  }
 });
 
 // ======================================================
@@ -1831,6 +1921,11 @@ async function checkExistingSession() {
       return;
     }
 
+    if (invitationType === 'recovery') {
+      showPasswordRecovery();
+      return;
+    }
+
     try {
       await initialiseWorkspace();
     } catch(error) {
@@ -1846,6 +1941,12 @@ async function checkExistingSession() {
 // ======================================================
 
 supabase.auth.onAuthStateChange((event,session) => {
+
+  if(event === 'PASSWORD_RECOVERY' && session) {
+    currentUser = session.user;
+    showPasswordRecovery();
+    return;
+  }
 
   if(event === 'SIGNED_OUT') {
     window.location.replace('school-website.manager.html');
