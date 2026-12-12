@@ -1289,6 +1289,15 @@ function renderContent() {
 
     actions.appendChild(edit);
 
+    if(['institution_admin','school_admin'].includes(currentRole) && record.status === 'published' && record.private_media_path && !record.media_path) {
+      const retry = document.createElement('button');
+      retry.className = 'secondary';
+      retry.textContent = 'Retry attachment publication';
+      retry.style.marginLeft = '6px';
+      retry.addEventListener('click',() => retryContentMediaPublication(record));
+      actions.appendChild(retry);
+    }
+
     if(['institution_admin','school_admin'].includes(currentRole)) {
       const remove = document.createElement('button');
       remove.className = 'danger';
@@ -1304,7 +1313,33 @@ function renderContent() {
 
   });
 
+}// ======================================================
+// RETRY PRIVATE MEDIA PUBLICATION
+// ======================================================
+
+async function retryContentMediaPublication(record) {
+  if(!['institution_admin','school_admin'].includes(currentRole) ||
+     !record?.id || !currentSchool?.id || record.school_id !== currentSchool.id ||
+     record.status !== 'published' || !record.private_media_path || record.media_path) {
+    alert('This content is not eligible for administrator publication retry.');
+    return;
+  }
+
+  try {
+    const {data,error} = await supabase.functions.invoke(
+      'publish-school-content-media',
+      {body:{content_id:record.id,school_id:currentSchool.id}}
+    );
+    if(error || !data?.success) throw new Error(error?.message || data?.error || 'Publication failed.');
+    await loadContent();
+    alert('Attachment publication completed.');
+  } catch(error) {
+    console.error('Attachment publication retry failed:',error);
+    alert('Attachment is still private: ' + error.message);
+  }
 }
+
+
 
 // ======================================================
 // CATEGORY CONTENT
@@ -1591,6 +1626,8 @@ $('contentForm').addEventListener('submit',async event => {
       throw new Error('Scheduled publication with private attachments is temporarily unavailable until automatic media promotion is configured. Save as Draft or publish immediately.');
     }
 
+    let newlyUploadedPrivatePath = null;
+    let contentRecordSaved = false;
     let mediaPath = currentMediaPath;
     let privateMediaPath = currentPrivateMediaPath;
 
@@ -1598,6 +1635,7 @@ $('contentForm').addEventListener('submit',async event => {
 
     if(file) {
       privateMediaPath = await uploadMedia(file);
+      newlyUploadedPrivatePath = privateMediaPath;
       mediaPath = null;
     }
 
@@ -1656,6 +1694,7 @@ $('contentForm').addEventListener('submit',async event => {
 
     if(result.error) throw result.error;
 
+    contentRecordSaved = true;
     const savedId = result.data?.id;
     if(status === 'published' && privateMediaPath) {
       const {data:promotion,error:promotionError} = await supabase.functions.invoke(
@@ -1677,7 +1716,15 @@ $('contentForm').addEventListener('submit',async event => {
 
   } catch(error) {
 
-    message('editorMessage','Unable to save content: ' + error.message);
+    let cleanupNote = '';
+    if(newlyUploadedPrivatePath && !contentRecordSaved) {
+      const {error:cleanupError} = await supabase.storage.from('school-media-private').remove([newlyUploadedPrivatePath]);
+      if(cleanupError) {
+        console.error('Private media cleanup failed; administrator recovery is required:',newlyUploadedPrivatePath,cleanupError);
+        cleanupNote = ' New private upload cleanup failed; recovery path: ' + newlyUploadedPrivatePath;
+      }
+    }
+    message('editorMessage','Unable to save content: ' + error.message + cleanupNote);
 
   } finally {
 
