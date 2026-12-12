@@ -859,7 +859,11 @@ $('inviteSetupForm').addEventListener('submit', async event => {
   button.textContent = 'Creating password...';
   message('inviteSetupMessage','Securing your account...');
   try {
-    const {data,error} = await supabase.auth.updateUser({password});
+    const existingMetadata = currentUser.user_metadata || {};
+    const {data,error} = await supabase.auth.updateUser({
+      password,
+      data: {...existingMetadata, account_setup_completed:true}
+    });
     if (error) throw error;
     currentUser = data.user;
     window.history.replaceState({}, document.title, window.location.pathname);
@@ -879,6 +883,15 @@ $('inviteSetupForm').addEventListener('submit', async event => {
 // ======================================================
 
 async function initialiseWorkspace() {
+
+  const invitationMetadata = currentUser?.user_metadata || {};
+  const wasInvited = Boolean(
+    invitationMetadata.invited_school_id || invitationMetadata.invited_for_school
+  );
+  if (wasInvited && invitationMetadata.account_setup_completed !== true) {
+    showInvitationSetup(currentUser);
+    return;
+  }
 
   const {data:memberships,error} = await supabase
     .from('school_memberships')
@@ -1826,7 +1839,12 @@ async function checkExistingSession() {
 
     currentUser = data.session.user;
 
-    if (invitationFlow) {
+    const invitationMetadata = currentUser.user_metadata || {};
+    const wasInvited = Boolean(
+      invitationMetadata.invited_school_id || invitationMetadata.invited_for_school
+    );
+    if ((invitationFlow || wasInvited) &&
+        invitationMetadata.account_setup_completed !== true) {
       showInvitationSetup(currentUser);
       return;
     }
