@@ -2068,10 +2068,17 @@ async function confirmPayment(payment) {
   const result = await supabase.from('platform_payments')
     .update({ status: 'confirmed', transaction_reference: reference })
     .eq('id', payment.id)
-    .eq('status', 'pending');
+    .eq('status', 'pending')
+    .select('id')
+    .maybeSingle();
 
   if (result.error) {
     setMessage('paymentsMessage', 'Payment was not confirmed: ' + result.error.message, 'error');
+    return;
+  }
+  if (!result.data?.id) {
+    setMessage('paymentsMessage', 'Payment was not confirmed: the record was changed by another reviewer or is no longer pending. Refresh the payment register and verify its current status.', 'error');
+    await loadPayments();
     return;
   }
   setMessage('Payment confirmed after reviewer verification.', 'success');
