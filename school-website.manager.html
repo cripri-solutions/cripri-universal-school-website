@@ -1313,7 +1313,9 @@ function renderContent() {
 
   });
 
-}// ======================================================
+}
+
+// ======================================================
 // RETRY PRIVATE MEDIA PUBLICATION
 // ======================================================
 
@@ -1581,6 +1583,8 @@ $('contentForm').addEventListener('submit',async event => {
 
   button.disabled = true;
   button.textContent = 'Saving...';
+  let newlyUploadedPrivatePath = null;
+  let contentRecordSaved = false;
 
   try {
 
@@ -1626,8 +1630,6 @@ $('contentForm').addEventListener('submit',async event => {
       throw new Error('Scheduled publication with private attachments is temporarily unavailable until automatic media promotion is configured. Save as Draft or publish immediately.');
     }
 
-    let newlyUploadedPrivatePath = null;
-    let contentRecordSaved = false;
     let mediaPath = currentMediaPath;
     let privateMediaPath = currentPrivateMediaPath;
 
