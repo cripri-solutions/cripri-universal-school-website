@@ -707,6 +707,7 @@ let currentSchool = null;
 let currentRole = null;
 let contentRecords = [];
 let currentMediaPath = null;
+let currentPrivateMediaPath = null;
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
@@ -1446,11 +1447,28 @@ function editContent(record) {
   $('contentStatus').value = record.status;
 
   currentMediaPath = record.media_path || null;
+  currentPrivateMediaPath = record.private_media_path || null;
 
-  $('existingMedia').textContent =
-    currentMediaPath
-      ? 'Existing media: ' + currentMediaPath
+  $('existingMedia').textContent = currentPrivateMediaPath
+    ? 'Private draft media attached (visible only to authorized school members).'
+    : currentMediaPath
+      ? 'Existing public media: ' + currentMediaPath
       : 'No media attached.';
+
+  if(currentPrivateMediaPath) {
+    supabase.storage.from('school-media-private')
+      .createSignedUrl(currentPrivateMediaPath, 900)
+      .then(({data,error}) => {
+        if(!error && data?.signedUrl) {
+          const link = document.createElement('a');
+          link.href = data.signedUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Preview private attachment (15 minutes)';
+          $('existingMedia').append(' ', link);
+        }
+      });
+  }
 
   $('editorHeading').textContent = 'Edit Website Content';
 
@@ -1469,6 +1487,7 @@ function clearForm() {
   $('recordId').value = '';
 
   currentMediaPath = null;
+  currentPrivateMediaPath = null;
 
   $('existingMedia').textContent = '';
 
@@ -1488,7 +1507,7 @@ $('cancelButton').addEventListener('click',() => showPage('content'));
 
 async function uploadMedia(file) {
 
-  if(!file) return currentMediaPath;
+  if(!file) return currentPrivateMediaPath;
 
   if(file.size > MAX_FILE_SIZE) {
     throw new Error('File exceeds the 50 MB upload limit.');
@@ -1499,25 +1518,19 @@ async function uploadMedia(file) {
   }
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-
-  const path =
-    currentSchool.id + '/' + Date.now() + '-' + safeName;
+  const path = currentSchool.id + '/' + Date.now() + '-' +
+    crypto.randomUUID() + '-' + safeName;
 
   const {data,error} = await supabase.storage
-    .from('school-media')
+    .from('school-media-private')
     .upload(path,file,{
-      cacheControl:'3600',
+      cacheControl:'300',
       upsert:false,
       contentType:file.type
     });
 
   if(error) throw error;
-
-  const {data:publicData} = await supabase.storage
-    .from('school-media')
-    .getPublicUrl(data.path);
-
-  return publicData.publicUrl;
+  return data.path;
 
 }
 
@@ -1574,12 +1587,18 @@ $('contentForm').addEventListener('submit',async event => {
 
     }
 
+    if(status === 'scheduled' && ($('mediaFile').files[0] || currentPrivateMediaPath)) {
+      throw new Error('Scheduled publication with private attachments is temporarily unavailable until automatic media promotion is configured. Save as Draft or publish immediately.');
+    }
+
     let mediaPath = currentMediaPath;
+    let privateMediaPath = currentPrivateMediaPath;
 
     const file = $('mediaFile').files[0];
 
     if(file) {
-      mediaPath = await uploadMedia(file);
+      privateMediaPath = await uploadMedia(file);
+      mediaPath = null;
     }
 
     const payload = {
@@ -1603,6 +1622,7 @@ $('contentForm').addEventListener('submit',async event => {
       application_email:$('applicationEmail').value.trim() || null,
       application_url:$('applicationUrl').value.trim() || null,
       media_path:mediaPath,
+      private_media_path:privateMediaPath,
       video_url:$('videoUrl').value.trim() || null,
       status:status,
       publish_at:publishAt,
@@ -1618,7 +1638,9 @@ $('contentForm').addEventListener('submit',async event => {
         .from('school_content_items')
         .update(payload)
         .eq('id',id)
-        .eq('school_id',currentSchool.id);
+        .eq('school_id',currentSchool.id)
+        .select('id')
+        .single();
 
     } else {
 
@@ -1626,11 +1648,24 @@ $('contentForm').addEventListener('submit',async event => {
 
       result = await supabase
         .from('school_content_items')
-        .insert(payload);
+        .insert(payload)
+        .select('id')
+        .single();
 
     }
 
     if(result.error) throw result.error;
+
+    const savedId = result.data?.id;
+    if(status === 'published' && privateMediaPath) {
+      const {data:promotion,error:promotionError} = await supabase.functions.invoke(
+        'publish-school-content-media',
+        { body:{content_id:savedId,school_id:currentSchool.id} }
+      );
+      if(promotionError || !promotion?.success) {
+        throw new Error('Content was saved as published, but its attachment is still private. Ask a School Admin to retry media publication. ' + (promotionError?.message || promotion?.error || ''));
+      }
+    }
 
     message('editorMessage','Content saved successfully.');
 
