@@ -15,9 +15,14 @@
   var type = (hashParams.get("type") || queryParams.get("type") || "").toLowerCase();
   var hasAuthPayload = ["access_token", "refresh_token", "token_hash", "code", "error", "error_code"]
     .some(function (key) { return hashParams.has(key) || queryParams.has(key); });
-  if (["invite", "recovery"].includes(type) && hasAuthPayload) {
+  /* Supabase may fall back to the configured Site URL when a redirect URL is
+     not allowlisted. Route the auth callback even if its type parameter is absent. */
+  if (hasAuthPayload && (["invite", "recovery"].includes(type) || window.location.pathname === "/")) {
     var destination = new URL("/admin-account-setup.html", window.location.origin);
     destination.search = window.location.search;
+    if (!destination.searchParams.has("type")) {
+      destination.searchParams.set("type", type === "invite" ? "invite" : "recovery");
+    }
     destination.hash = window.location.hash;
     window.location.replace(destination.toString());
   }
