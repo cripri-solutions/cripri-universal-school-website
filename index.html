@@ -5,6 +5,24 @@
 <meta name="description" content="CRIPRI Universal School Website gives institutions a professional public website, managed content and a secure onboarding process.">
 <meta name="theme-color" content="#123b5d"><link rel="canonical" href="https://criprisolutions.co.ke/">
 <title>CRIPRI Universal School Website | CRIPRI Technologies</title>
+<script>
+/* Route Supabase invitation/recovery callbacks away from the public homepage
+   while preserving the one-time auth tokens for the manager setup screen. */
+(function () {
+  var hash = window.location.hash || "";
+  var hashParams = new URLSearchParams(hash.replace(/^#/, ""));
+  var queryParams = new URLSearchParams(window.location.search);
+  var type = (hashParams.get("type") || queryParams.get("type") || "").toLowerCase();
+  var hasAuthPayload = ["access_token", "refresh_token", "token_hash", "code", "error", "error_code"]
+    .some(function (key) { return hashParams.has(key) || queryParams.has(key); });
+  if (["invite", "recovery"].includes(type) && hasAuthPayload) {
+    var destination = new URL("/school-website.manager.html", window.location.origin);
+    destination.search = window.location.search;
+    destination.hash = window.location.hash;
+    window.location.replace(destination.toString());
+  }
+})();
+</script>
 <link rel="stylesheet" href="./style.css?v=20261212-2">
 <style>
 /* CRIPRI homepage critical styles embedded */
