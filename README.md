@@ -18,7 +18,7 @@ This repository contains a public static website, a Supabase-connected instituti
 | Institution application form | Front-end form configured to insert institution applications into the CRIPRI Platform Supabase project's `public.school_applications` table |
 | Application review / approval | Not confirmed as a live, secured workflow |
 | Super Admin console | Preview/interface files exist; production workflow is not certified |
-| Administrator invitation and account provisioning | Not certified end to end |
+| Administrator invitation and account provisioning | Canonical-domain redirect deployed in Supabase Edge Function v18; end-to-end invitation, password setup and dashboard access still require live verification |
 | School website content management | Preview/interface files exist; production workflow is not certified |
 | School-by-school data isolation | Supabase policies are present in the baseline migration; production policy coverage and cross-school isolation still require tests |
 | Subscription and payment processing | Not certified for production |
@@ -43,6 +43,14 @@ A successful GitHub Pages deployment confirms that the static site was published
 - Cloudflare may be used for domain and school-site routing as the approved architecture is implemented and tested.
 - Keep the existing CRIPRI Platform Supabase project. Do not create a replacement project or change unrelated CRIPRI applications.
 - Do not enable paid infrastructure, upgrade billing plans, or introduce paid services without explicit approval.
+
+## Permanent school administrator onboarding rule
+
+Every approved school administrator invitation must use the canonical account-setup route on the CRIPRI domain: `https://criprisolutions.co.ke/admin-account-setup.html`. Do not generate new invitation or recovery links to the retired GitHub Pages setup route. The active `school-admin-management` Supabase Edge Function was updated to version 18 so both first-time invite links and recovery links use the canonical setup URL.
+
+The required user journey is: approved active school → server-created invitation and school membership → recipient verifies the invitation and creates a password → setup page forwards to the canonical school manager → manager verifies the signed-in user's school membership and role → user edits only that school's permitted content. Existing Auth users must retain their existing identity and password; when setup is still pending, send a secure recovery/setup link rather than creating a duplicate account.
+
+The setup page and manager must preserve the invitation session, must never fall back to the public homepage after a valid invite, and must fail closed if the invitation, school membership, school status or role cannot be verified. Do not claim this workflow is production-certified until a real test invitation is completed from email click through password creation, dashboard loading, content save/publish, sign-out and subsequent sign-in. Also verify the canonical URL is allowlisted in Supabase Auth URL configuration.
 
 ## Institution application data
 
