@@ -68,8 +68,10 @@
     if (error) throw error;
     const user = data.session?.user;
     const metadata = user?.user_metadata || {};
+    // Accept both first-time invitations and verified recovery links for existing invited administrators.
     const hasInvitationContext =
       invitationType === "invite" ||
+      invitationType === "recovery" ||
       Boolean(metadata.invited_school_id || metadata.invited_for_school);
 
     if (!user || !hasInvitationContext) {
