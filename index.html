@@ -7,7 +7,7 @@
 <title>CRIPRI Universal School Website | CRIPRI Technologies</title>
 <script>
 /* Route Supabase invitation/recovery callbacks away from the public homepage
-   while preserving the one-time auth tokens for the manager setup screen. */
+   while preserving the one-time auth tokens for the administrator password-setup screen. */
 (function () {
   var hash = window.location.hash || "";
   var hashParams = new URLSearchParams(hash.replace(/^#/, ""));
@@ -16,7 +16,7 @@
   var hasAuthPayload = ["access_token", "refresh_token", "token_hash", "code", "error", "error_code"]
     .some(function (key) { return hashParams.has(key) || queryParams.has(key); });
   if (["invite", "recovery"].includes(type) && hasAuthPayload) {
-    var destination = new URL("/school-website.manager.html", window.location.origin);
+    var destination = new URL("/admin-account-setup.html", window.location.origin);
     destination.search = window.location.search;
     destination.hash = window.location.hash;
     window.location.replace(destination.toString());
