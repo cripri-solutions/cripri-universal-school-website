@@ -902,23 +902,38 @@ async function initialiseWorkspace() {
   if(error) throw error;
 
   if(!memberships || memberships.length === 0) {
-
     await supabase.auth.signOut();
-
     throw new Error(
       'No school manager membership is assigned to this account. Contact CRIPRI.'
     );
-
   }
 
-  if(memberships.length !== 1) {
+  // Invitations and administrator assignments carry the intended institution.
+  // Prefer that verified membership so multi-school users land in the correct workspace.
+  const preferredSchoolId = String(
+    invitationMetadata.invited_school_id ||
+    invitationMetadata.invited_for_school ||
+    invitationMetadata.cripri_default_school_id ||
+    ''
+  ).trim();
+
+  let membership;
+  if(preferredSchoolId) {
+    membership = memberships.find(item => item.school_id === preferredSchoolId);
+    if(!membership) {
+      await supabase.auth.signOut();
+      throw new Error(
+        'Your account was directed to an institution that is not assigned to your membership. Contact CRIPRI support.'
+      );
+    }
+  } else if(memberships.length === 1) {
+    membership = memberships[0];
+  } else {
     await supabase.auth.signOut();
     throw new Error(
-      'This account must be assigned to exactly one school. Contact CRIPRI to correct its school membership.'
+      'This account has access to more than one institution but no preferred institution is set. Contact CRIPRI support.'
     );
   }
-
-  const membership = memberships[0];
 
   currentRole = membership.role;
 
