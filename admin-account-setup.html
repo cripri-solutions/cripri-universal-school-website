@@ -125,7 +125,7 @@
 
       showStatus("Account created. Opening your institution dashboard…", "success");
       window.history.replaceState({}, document.title, window.location.pathname);
-      window.location.replace("https://criprisolutions.co.ke/school-website.manager.html");
+      window.location.replace(new URL("school-website.manager.html", window.location.href).toString());
     } catch (error) {
       console.error("Administrator account setup failed:", error);
       showStatus("Account setup failed: " + (error?.message || "Please request a new invitation."), "error");
