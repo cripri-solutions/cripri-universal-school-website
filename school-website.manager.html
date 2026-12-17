@@ -275,7 +275,8 @@ footer {
         <button class="primary" id="loginButton" type="submit">Sign In</button>
       </div>
 
-      <p id="loginMessage" class="message"></p>
+      <p style="margin:12px 0 0"><a href="#" id="forgotPasswordLink">Forgot password?</a></p>
+      <p id="loginMessage" class="message" role="status" aria-live="polite"></p>
     </form>
 
     <div id="invitationSetupPanel" class="hidden">
@@ -829,6 +830,44 @@ $('loginForm').addEventListener('submit', async event => {
 
   }
 
+});
+
+// ======================================================
+// PASSWORD RECOVERY
+// ======================================================
+
+$('forgotPasswordLink').addEventListener('click', async event => {
+  event.preventDefault();
+  const email = $('email').value.trim();
+
+  if (!email) {
+    message('loginMessage','Enter your registered email address first, then select Forgot password?');
+    $('email').focus();
+    return;
+  }
+
+  const link = $('forgotPasswordLink');
+  link.textContent = 'Sending recovery email...';
+  link.style.pointerEvents = 'none';
+  message('loginMessage','Requesting a secure password-reset link...');
+
+  try {
+    const recoveryUrl = new URL('admin-account-setup.html', window.location.href);
+    recoveryUrl.searchParams.set('type','recovery');
+
+    const {error} = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: recoveryUrl.toString()
+    });
+    if (error) throw error;
+
+    message('loginMessage','If this email belongs to a registered account, a password-reset link has been sent. Check your inbox and spam folder.');
+  } catch(error) {
+    console.error('Password recovery request failed:',error);
+    message('loginMessage','Could not send the password-reset email: ' + error.message);
+  } finally {
+    link.textContent = 'Forgot password?';
+    link.style.pointerEvents = '';
+  }
 });
 
 // ======================================================
