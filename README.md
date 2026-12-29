@@ -1,6 +1,6 @@
-# CRIPRI Universal School Website
+# CRIPRI Universal Institution Website
 
-The public entry point for the CRIPRI Universal School Website platform, maintained by CRIPRI Technologies.
+The public entry point for the CRIPRI Universal Institution Website platform, maintained by CRIPRI Technologies.
 
 ## Public website
 
@@ -23,7 +23,7 @@ This repository contains a public static website, a Supabase-connected instituti
 | School-by-school data isolation | Supabase policies are present in the baseline migration; production policy coverage and cross-school isolation still require tests |
 | Subscription and payment processing | Not certified for production |
 
-A successful GitHub Pages deployment confirms that the static site was published. It does not prove that Supabase submissions, approvals, invitations, permissions, billing or school content management work correctly.
+A successful GitHub Pages deployment confirms that the static site was published. It does not prove that Supabase submissions, approvals, invitations, permissions, billing or institution content management work correctly.
 
 ## Repository contents
 
@@ -32,7 +32,7 @@ A successful GitHub Pages deployment confirms that the static site was published
 - `style.css` — shared responsive styles.
 - `supabase/migrations/` — versioned baseline database schema and row-level security policies.
 - `super-admin-dashboard.html` — canonical Super Admin workspace; `super-admin-preview.html` forwards to it. Retired preview routes forward to the relevant current page.
-- `school-website-manager.html` and its token-preserving compatibility route `school-website.manager.html` — school website/interface implementation files requiring end-to-end verification before production use.
+- `school-website-manager.html` and its token-preserving compatibility route `school-website.manager.html` — institution website/interface implementation files requiring end-to-end verification before production use.
 - `docs/backend-security-plan.md` — current backend security boundaries and outstanding verification work.
 - `firestore.rules` and `firebase.json` — legacy Firebase draft/configuration files; Supabase is the selected backend for this platform. Do not deploy these Firebase files as part of this release without a separate approved decision.
 
@@ -44,13 +44,13 @@ A successful GitHub Pages deployment confirms that the static site was published
 - Keep the existing CRIPRI Platform Supabase project. Do not create a replacement project or change unrelated CRIPRI applications.
 - Do not enable paid infrastructure, upgrade billing plans, or introduce paid services without explicit approval.
 
-## Permanent school administrator onboarding rule
+## Permanent institution administrator onboarding rule
 
-Every approved school administrator invitation must use the canonical account-setup route on the CRIPRI domain: `https://criprisolutions.co.ke/admin-account-setup.html`. Do not generate new invitation or recovery links to the retired GitHub Pages setup route. The active `school-admin-management` Supabase Edge Function was updated to version 18 so both first-time invite links and recovery links use the canonical setup URL.
+Every approved institution administrator invitation must use the canonical account-setup route on the CRIPRI domain: `https://criprisolutions.co.ke/admin-account-setup.html`. Do not generate new invitation or recovery links to the retired GitHub Pages setup route. The active `school-admin-management` Supabase Edge Function was updated to version 18 so both first-time invite links and recovery links use the canonical setup URL.
 
-The required user journey is: approved active school → server-created invitation and school membership → recipient verifies the invitation and creates a password → setup page forwards to the canonical school manager → manager verifies the signed-in user's school membership and role → user edits only that school's permitted content. Existing Auth users must retain their existing identity and password; when setup is still pending, send a secure recovery/setup link rather than creating a duplicate account.
+The required user journey is: approved active school → server-created invitation and institution membership → recipient verifies the invitation and creates a password → setup page forwards to the canonical school manager → manager verifies the signed-in user's institution membership and role → user edits only that institution's permitted content. Existing Auth users must retain their existing identity and password; when setup is still pending, send a secure recovery/setup link rather than creating a duplicate account.
 
-The setup page and manager must preserve the invitation session, must never fall back to the public homepage after a valid invite, and must fail closed if the invitation, school membership, school status or role cannot be verified. Do not claim this workflow is production-certified until a real test invitation is completed from email click through password creation, dashboard loading, content save/publish, sign-out and subsequent sign-in. Also verify the canonical URL is allowlisted in Supabase Auth URL configuration.
+The setup page and manager must preserve the invitation session, must never fall back to the public homepage after a valid invite, and must fail closed if the invitation, institution membership, school status or role cannot be verified. Do not claim this workflow is production-certified until a real test invitation is completed from email click through password creation, dashboard loading, content save/publish, sign-out and subsequent sign-in. Also verify the canonical URL is allowlisted in Supabase Auth URL configuration.
 
 ## Institution application data
 
@@ -72,7 +72,7 @@ Do not submit passwords, student records, learner photographs, health informatio
 2. The application is stored with a pending status and is visible only to authorised CRIPRI reviewers.
 3. An authorised reviewer verifies the institution and records an approval or rejection through a trusted, audited process.
 4. Only after approval does trusted server-side logic create or activate the school record.
-5. A verified school administrator is invited and assigned the correct school membership and role.
+5. A verified institution administrator is invited and assigned the correct institution membership and role.
 6. The administrator can manage only that school's permitted public website content.
 7. Subscription state and payment records are reconciled through a separately verified payment workflow.
 
