@@ -2012,7 +2012,7 @@ async function restoreContent(record) {
 
 async function permanentlyDeleteContent(record) {
   if(!['institution_admin','school_admin'].includes(currentRole) || !record || !record.id || !currentSchool) {
-    alert('School administrator access is required.');
+    alert('Institution administrator access is required.');
     return;
   }
   const label = record.title || 'this content';
