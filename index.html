@@ -21,10 +21,17 @@
     window.location.pathname.endsWith("/") ||
     window.location.pathname.endsWith("/index.html");
   if (hasAuthPayload && (["invite", "recovery"].includes(type) || isSiteRoot)) {
-    var destination = new URL("admin-account-setup.html", window.location.href);
+    // Keep invitation onboarding separate from password recovery. When Supabase
+    // falls back to the Site URL, send recovery callbacks to the reset form.
+    var isRecovery = type === "recovery" ||
+      (isSiteRoot && type !== "invite");
+    var destination = new URL(
+      isRecovery ? "reset-password.html" : "admin-account-setup.html",
+      window.location.href
+    );
     destination.search = window.location.search;
     if (!destination.searchParams.has("type")) {
-      destination.searchParams.set("type", type === "invite" ? "invite" : "recovery");
+      destination.searchParams.set("type", isRecovery ? "recovery" : "invite");
     }
     destination.hash = window.location.hash;
     window.location.replace(destination.toString());

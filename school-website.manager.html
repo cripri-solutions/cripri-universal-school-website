@@ -945,7 +945,7 @@ $('forgotPasswordLink').addEventListener('click', async event => {
   message('loginMessage','Requesting a secure password-reset link...');
 
   try {
-    const recoveryUrl = new URL('admin-account-setup.html', window.location.href);
+    const recoveryUrl = new URL('reset-password.html', window.location.href);
     recoveryUrl.searchParams.set('type','recovery');
 
     const {error} = await supabase.auth.resetPasswordForEmail(email, {
