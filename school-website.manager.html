@@ -795,12 +795,12 @@ function applyInstitutionLanguage() {
   // Final terminology sweep: replace any remaining visible school wording
   // using the institution type selected during registration.
   const replaceSchoolTerms = value => String(value)
-    .replace(/\\bschools\\b/gi, match => {
+    .replace(/\bschools\b/gi, match => {
       if (match === match.toUpperCase()) return plural.toUpperCase();
       if (match[0] === match[0].toUpperCase()) return plural;
       return plural.toLowerCase();
     })
-    .replace(/\\bschool\\b/gi, match => {
+    .replace(/\bschool\b/gi, match => {
       if (match === match.toUpperCase()) return singular.toUpperCase();
       if (match[0] === match[0].toUpperCase()) return singular;
       return lower;
@@ -2050,7 +2050,7 @@ $('signOut').addEventListener('click',async () => {
     return;
   }
 
-  window.location.replace('school-website.manager.html');
+    .replace(/\bschool\b/gi, match => {
 
 });
 
@@ -2098,7 +2098,7 @@ async function checkExistingSession() {
 supabase.auth.onAuthStateChange((event,session) => {
 
   if(event === 'SIGNED_OUT') {
-    window.location.replace('school-website.manager.html');
+    .replace(/\bschool\b/gi, match => {
   }
 
 });
