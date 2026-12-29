@@ -25,6 +25,9 @@ function getSchoolSlug(hostname) {
 
   if (["www", "admin", "api", "mail", "ftp"].includes(slug)) return null;
 
+  // Public KUPPET subdomain is a friendly alias; the tenant database slug is kuppetkericho.
+  if (slug === "kuppet") return "kuppetkericho";
+
   return slug;
 }
 
