@@ -791,6 +791,36 @@ function applyInstitutionLanguage() {
   setText('#gallery > p.muted', 'Manage ' + lower + ' photographs and videos.');
   setText('#contentType option[value="event"]', singular + ' Event');
   setText('footer', 'CRIPRI TECHNOLOGIES © 2026 | Universal Institution Website Platform');
+
+  // Final terminology sweep: replace any remaining visible school wording
+  // using the institution type selected during registration.
+  const replaceSchoolTerms = value => String(value)
+    .replace(/\\bschools\\b/gi, match => {
+      if (match === match.toUpperCase()) return plural.toUpperCase();
+      if (match[0] === match[0].toUpperCase()) return plural;
+      return plural.toLowerCase();
+    })
+    .replace(/\\bschool\\b/gi, match => {
+      if (match === match.toUpperCase()) return singular.toUpperCase();
+      if (match[0] === match[0].toUpperCase()) return singular;
+      return lower;
+    });
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement && !['SCRIPT','STYLE'].includes(node.parentElement.tagName)) {
+      node.nodeValue = replaceSchoolTerms(node.nodeValue);
+    }
+  }
+
+  document.querySelectorAll('input[placeholder],textarea[placeholder],[aria-label],[title]').forEach(element => {
+    for (const attribute of ['placeholder','aria-label','title']) {
+      if (element.hasAttribute(attribute)) {
+        element.setAttribute(attribute, replaceSchoolTerms(element.getAttribute(attribute)));
+      }
+    }
+  });
 }
 
   // ======================================================
