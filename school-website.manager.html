@@ -1111,7 +1111,7 @@ async function initialiseWorkspace() {
   $('schoolHeading').textContent = school.name + ' Dashboard';
   $('schoolNameDisplay').textContent = school.name;
   $('schoolSlugDisplay').textContent = school.slug;
-  $('managerRole').textContent = currentRole.replace('_',' ');
+  $('managerRole').textContent = currentRole === 'content_editor' ? 'Content Editor' : institutionWords().singular + ' Admin';
   $('schoolStatus').textContent = school.status;
 
   await loadContent();
