@@ -339,7 +339,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
     render("vacancyList",rows.filter(r=>r.content_type==="vacancy"),designFamily==="union"?"Member opportunity":"Opportunity",designFamily==="union"?"There are no current member opportunities or notices.":"There are no current vacancies or opportunities.");
     render("galleryList",rows.filter(r=>r.content_type==="gallery"),designFamily==="union"?"Branch activity":"Gallery",designFamily==="union"?"Branch activity photos and media will appear here when published.":"Gallery items will appear here when published.");
     $("loading").classList.add("hidden");$("site").classList.remove("hidden");
-  }catch(err){console.error("Public website error:",err);fail("Unable to load school website","The public website could not retrieve its information. Please try again later.");}
+  }catch(err){console.error("Public website error at "+loadStage+":",err);const detail=err&&((err.message)||(err.details)||(err.hint))?String(err.message||err.details||err.hint):String(err||"Unknown error");fail("Unable to load school website","Failed while "+loadStage+". Diagnostic: "+detail.slice(0,220));}
   const menu=$("menuButton"),nav=$("nav");
   menu.addEventListener("click",()=>{const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
   nav.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{nav.classList.remove("open");menu.setAttribute("aria-expanded","false");}));
