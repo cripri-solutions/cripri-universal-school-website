@@ -212,14 +212,19 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       target.append(card);
     });
   }
+  let loadStage="initialization";
   try{
+    loadStage="validating institution address";
     if(!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){fail("School address required","Open this page with the school's assigned slug, for example ?slug=telwa-girls.");return;}
+    loadStage="retrieving institution record";
     const {data:school,error:schoolError}=await supabase.from("schools").select("id,name,slug,status,institution_type,motto,description,welcome_message,physical_address,county,country,contact_phone,contact_email,logo_path,banner_path").eq("slug",slug).eq("status","active").maybeSingle();
     if(schoolError)throw schoolError;
     if(!school){fail("School website not available",'No active school was found for "'+slug+'". Check the address or contact CRIPRI Technologies.');return;}
+    loadStage="checking website subscription";
     const {data:subscriptionValid,error:subscriptionError}=await supabase.rpc("is_school_website_subscription_valid",{p_school_id:school.id});
     if(subscriptionError)throw subscriptionError;
     if(subscriptionValid!==true){fail("School subscription inactive","This school's website subscription is not currently active. Please contact CRIPRI Technologies to arrange or renew the subscription.");return;}
+    loadStage="preparing institution website";
     const name=school.name||"School",motto=school.motto||"Learning • Growth • Opportunity";
     const welcome=school.welcome_message||("Welcome to "+name+".");
     const location=[school.physical_address,school.county,school.country].filter(Boolean).join(", ");
@@ -270,6 +275,7 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       document.title=name+" | Official College Website";
     }
     if(isUnion){
+      loadStage="preparing union website layout";
       document.body.classList.add("union-site");
       $("facilities").classList.add("hidden");
       $("unionServices").hidden=false;
@@ -300,11 +306,13 @@ body.family-college{--navy:#163c54;--blue:#177e89;--gold:#d5a64b;--paper:#f4f7f8
       $("gallery").querySelector("h2").textContent="Union in action";$("gallery").querySelector(".section-lead").textContent="Photos and media from branch activities and member events.";
     }
 
+    loadStage="retrieving published institution content";
     const {data:records,error}=await supabase.from("school_content_items").select("id,content_type,title,summary,body,venue,event_start_at,application_deadline,application_email,application_url,video_url,media_path,status,publish_at,created_at").eq("school_id",school.id).in("status",["published","scheduled"]).or("publish_at.is.null,publish_at.lte."+new Date().toISOString()).order("created_at",{ascending:false});
     if(error)throw error;
     const rows=records||[];
     render("announcementList",rows.filter(r=>["announcement","live_update","live_stream"].includes(r.content_type)),designFamily==="union"?"Branch notice":"News & announcement",designFamily==="union"?"No branch notices have been published yet.":"No published announcements at the moment.");
     render("eventList",rows.filter(r=>r.content_type==="event"),designFamily==="union"?"Branch activity":"Institution event",designFamily==="union"?"No branch meetings or activities have been published yet.":"No upcoming events have been published yet.");
+    loadStage="retrieving live events";
     const {data:liveEvents,error:liveEventsError}=await supabase.from("school_live_events")
       .select("title,description,starts_at,public_token,status")
       .eq("school_id",school.id)
