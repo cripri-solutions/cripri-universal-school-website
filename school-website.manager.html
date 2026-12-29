@@ -254,7 +254,7 @@ footer {
 
   <div>
     <small id="managerRole"></small>
-    <button class="secondary" id="signOut">Sign Out</button>
+    <button class="secondary" id="signOut" hidden>Sign Out</button>
   </div>
 </header>
 
@@ -1107,6 +1107,7 @@ async function initialiseWorkspace() {
 
   $('loginSection').classList.add('hidden');
   $('workspace').classList.remove('hidden');
+  $('signOut').hidden = false;
 
   $('schoolHeading').textContent = school.name + ' Dashboard';
   $('schoolNameDisplay').textContent = school.name;
@@ -2040,18 +2041,26 @@ async function permanentlyDeleteContent(record) {
 // ======================================================
 
 $('signOut').addEventListener('click',async () => {
-
   if(!confirm('Are you sure you want to sign out?')) return;
 
   const {error} = await supabase.auth.signOut();
-
   if(error) {
     alert('Sign out failed: ' + error.message);
     return;
   }
 
-    .replace(/\bschool\b/gi, match => {
-
+  currentUser = null;
+  currentSchool = null;
+  currentRole = null;
+  contentRecords = [];
+  $('workspace').classList.add('hidden');
+  $('loginSection').classList.remove('hidden');
+  $('loginForm').classList.remove('hidden');
+  $('invitationSetupPanel').classList.add('hidden');
+  $('signOut').hidden = true;
+  $('managerRole').textContent = '';
+  $('schoolHeading').textContent = 'Secure Institution Management Portal';
+  message('loginMessage','You have been signed out.');
 });
 
 // ======================================================
@@ -2096,11 +2105,19 @@ async function checkExistingSession() {
 // ======================================================
 
 supabase.auth.onAuthStateChange((event,session) => {
-
   if(event === 'SIGNED_OUT') {
-    .replace(/\bschool\b/gi, match => {
+    currentUser = null;
+    currentSchool = null;
+    currentRole = null;
+    contentRecords = [];
+    $('workspace').classList.add('hidden');
+    $('loginSection').classList.remove('hidden');
+    $('loginForm').classList.remove('hidden');
+    $('invitationSetupPanel').classList.add('hidden');
+    $('signOut').hidden = true;
+    $('managerRole').textContent = '';
+    $('schoolHeading').textContent = 'Secure Institution Management Portal';
   }
-
 });
 
 // ======================================================
