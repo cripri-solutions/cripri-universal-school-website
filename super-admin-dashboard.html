@@ -80,7 +80,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
   <div class="account">
     <div>
       <strong>SUPER ADMIN</strong><br>
-      <small>Universal School Platform Management</small><br>
+      <small>Universal Institution Platform Management</small><br>
       <span id="accountEmail"></span>
     </div>
     <button class="primary" id="signOutButton">Sign Out</button>
@@ -91,8 +91,8 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 <aside class="sidebar">
   <h4>PLATFORM MANAGEMENT</h4>
   <button class="nav active" data-page="overview">▦ Overview</button>
-  <button class="nav" data-page="schools">🏫 Schools</button>
-  <button class="nav" data-page="approvals">✓ School Approvals</button>
+  <button class="nav" data-page="schools">🏢 Institutions</button>
+  <button class="nav" data-page="approvals">✓ Institution Approvals</button>
   <button class="nav" data-page="notifications">🔔 Notifications <span id="notificationNavCount" style="float:right;background:#d84c4c;color:white;border-radius:12px;padding:2px 7px;font-size:11px">0</span></button>
   <a class="nav" href="super-admin-domain-onboarding.html">🌐 Domain &amp; Website Onboarding</a>
   <button class="nav" data-page="admins">♙ Administrators</button>
@@ -118,17 +118,17 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 
   <div class="cards">
     <div class="card">
-      <div class="label">Registered Schools</div>
+      <div class="label">Registered Institutions</div>
       <div class="number" id="totalSchools">—</div>
       <small>Records in schools table</small>
     </div>
     <div class="card">
-      <div class="label">Active Schools</div>
+      <div class="label">Active Institutions</div>
       <div class="number" id="activeSchools">—</div>
       <small>Schools with active status</small>
     </div>
     <div class="card">
-      <div class="label">Pending School Approvals</div>
+      <div class="label">Pending Institution Approvals</div>
       <div class="number" id="pendingCount">—</div>
       <small>Applications awaiting review</small>
     </div>
@@ -140,7 +140,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
   </div>
 
   <div class="panel">
-    <h3>Recent Registered Schools</h3>
+    <h3>Recent Registered Institutions</h3>
     <div class="table-wrap">
       <table>
         <thead>
@@ -182,15 +182,15 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 <section id="schools" class="section">
   <div class="topline">
     <div>
-      <h1>School Management</h1>
-      <div class="muted">Live registered school records from Supabase.</div>
+      <h1>Institution Management</h1>
+      <div class="muted">Live registered institution records from Supabase.</div>
     </div>
     <button class="primary" id="refreshSchools">↻ Refresh Schools</button>
   </div>
 
   <div class="panel">
     <input class="search" id="schoolSearch"
-      placeholder="Search school name, slug, location or status...">
+      placeholder="Search institution name, slug, location or status...">
 
     <div class="notice" id="schoolsMessage">Loading schools...</div>
 
@@ -198,8 +198,8 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
       <table id="schoolTable">
         <thead>
           <tr>
-            <th>School Name</th>
-            <th>School ID</th>
+            <th>Institution Name</th>
+            <th>Institution ID</th>
             <th>Website Slug</th>
             <th>Location</th>
             <th>Status</th>
@@ -218,8 +218,8 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 <section id="approvals" class="section">
   <div class="topline">
     <div>
-      <h1>School Approvals</h1>
-      <div class="muted">Review school registration applications.</div>
+      <h1>Institution Approvals</h1>
+      <div class="muted">Review institution registration applications.</div>
     </div>
     <button class="primary" id="refreshApprovals">↻ Refresh Applications</button>
   </div>
@@ -258,7 +258,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
       </select>
     </div>
 
-    <div class="notice" id="approvalMessage">Connecting to the school registration database...</div>
+    <div class="notice" id="approvalMessage">Connecting to the institution registration database...</div>
 
     <div class="table-wrap">
       <table id="approvalTable">
@@ -283,7 +283,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
   <div class="panel">
     <h3>Approval Guidelines</h3>
     <div class="notice">
-      Only authorised CRIPRI platform reviewers can approve or reject school applications.
+      Only authorised CRIPRI platform reviewers can approve or reject institution applications.
       Decisions are processed by the database review function.
     </div>
     <p class="muted">
@@ -298,7 +298,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
   <div class="topline">
     <div>
       <h1>Notifications</h1>
-      <div class="muted">CRIPRI school application alerts and email delivery status.</div>
+      <div class="muted">CRIPRI institution application alerts and email delivery status.</div>
     </div>
     <button class="primary" id="refreshNotifications">↻ Refresh Notifications</button>
   </div>
@@ -310,7 +310,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
   </div>
   <div class="notice" id="notificationsMessage">Loading platform notifications...</div>
   <div class="panel">
-    <h3>School notifications</h3>
+    <h3>Institution notifications</h3>
     <div class="table-wrap">
       <table>
         <thead><tr><th>School / Event</th><th>Notification</th><th>Recipient</th><th>Created</th><th>Email status</th><th>Actions</th></tr></thead>
@@ -322,14 +322,14 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 </section>
 
 <section id="admins" class="section">
-  <div class="topline"><div><h1>School Administrators</h1><div class="muted">Invite school administrators, assign content-editor access and manage memberships.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="button" id="adminInviteShortcut">＋ Invite Administrator</button><button class="primary" id="refreshAdmins">↻ Refresh Administrators</button></div></div>
+  <div class="topline"><div><h1>Institution Administrators</h1><div class="muted">Invite institution administrators, assign content-editor access and manage memberships.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="button" id="adminInviteShortcut">＋ Invite Administrator</button><button class="primary" id="refreshAdmins">↻ Refresh Administrators</button></div></div>
   <div class="cards">
-    <div class="card"><div class="label">Total Memberships</div><div class="number" id="adminTotal">—</div><small>Registered school roles</small></div>
-    <div class="card"><div class="label">School Administrators</div><div class="number" id="adminOwners">—</div><small>School admin memberships</small></div>
+    <div class="card"><div class="label">Total Memberships</div><div class="number" id="adminTotal">—</div><small>Registered institution roles</small></div>
+    <div class="card"><div class="label">Institution Administrators</div><div class="number" id="adminOwners">—</div><small>Institution administrator memberships</small></div>
     <div class="card"><div class="label">Content Editors</div><div class="number" id="adminEditors">—</div><small>Content editor memberships</small></div>
-    <div class="card"><div class="label">Schools With Admins</div><div class="number" id="adminSchools">—</div><small>Schools represented</small></div>
+    <div class="card"><div class="label">Institutions With Admins</div><div class="number" id="adminSchools">—</div><small>Institutions represented</small></div>
   </div>
-  <div class="panel"><h3>Invite a school administrator or content editor</h3>
+  <div class="panel"><h3>Invite an institution administrator or content editor</h3>
     <form id="adminInviteForm"><div class="cards">
       <div><label for="adminInviteSchool">School</label><select id="adminInviteSchool" required><option value="">Select active school</option></select></div>
       <div><label for="adminInviteEmail">Email address</label><input id="adminInviteEmail" type="email" maxlength="254" required placeholder="person@school.org"></div>
@@ -337,16 +337,16 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
     </div><div class="notice">The invitation is sent by Supabase Auth. The recipient sets their own password. Access is limited to the selected school.</div>
     <button class="primary" id="adminInviteButton" type="submit">Send Invitation</button></form>
   </div>
-  <div class="panel"><input class="search" id="adminSearch" placeholder="Search school, user ID or role...">
+  <div class="panel"><input class="search" id="adminSearch" placeholder="Search institution, user ID or role...">
     <div class="notice" id="adminsMessage">Loading administrator memberships...</div>
-    <div class="table-wrap"><table><thead><tr><th>School</th><th>Website Slug</th><th>User ID</th><th>Role</th><th>School Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="adminTableBody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th>School</th><th>Website Slug</th><th>User ID</th><th>Role</th><th>Institution Status</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="adminTableBody"><tr><td colspan="7" class="empty">Loading...</td></tr></tbody></table></div>
   </div>
   <div class="panel"><h3>Administrator and invitation activity</h3><p class="muted">Invitation events are recorded separately from account memberships. “Invitation sent” means the email provider accepted the message; “Existing account access added” means no new invitation email was sent.</p><div class="table-wrap"><table><thead><tr><th>Date</th><th>Institution</th><th>Recipient email</th><th>Event</th><th>Role</th><th>Changed by</th></tr></thead><tbody id="adminAuditBody"><tr><td colspan="6" class="empty">Loading activity...</td></tr></tbody></table></div></div>
 </section>
 
 <section id="subscriptions" class="section">
   <div class="topline">
-    <div><h1>Website Subscriptions</h1><div class="muted">Manage plans and school subscription records. Payments are not processed here.</div></div>
+    <div><h1>Website Subscriptions</h1><div class="muted">Manage plans and institution subscription records. Payments are not processed here.</div></div>
     <button class="primary" id="refreshSubscriptions">↻ Refresh</button>
   </div>
   <div class="cards">
@@ -366,7 +366,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
   </div>
   <div class="panel">
     <h3 id="planFormHeading">Create a subscription plan</h3>
-    <p class="muted">Monthly pricing: Basic KES 1,500; Standard KES 2,500; Premium KES 4,500. Every plan includes a CRIPRI school subdomain. Custom domains and additional hosting remain optional add-ons.</p>
+    <p class="muted">Monthly pricing: Basic KES 1,500; Standard KES 2,500; Premium KES 4,500. Every plan includes a CRIPRI institution subdomain. Custom domains and additional hosting remain optional add-ons.</p>
     <form id="planForm">
       <div class="cards">
         <div><label for="planName">Plan name</label><input id="planName" required maxlength="100" placeholder="e.g. Standard Website"></div>
@@ -381,7 +381,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
     </form>
   </div>
   <div class="panel">
-    <h3>Assign a subscription to a school</h3>
+    <h3>Assign a subscription to an institution</h3>
     <form id="subscriptionForm">
       <div class="cards">
         <div><label for="subscriptionSchool">School</label><select id="subscriptionSchool" required><option value="">Loading schools...</option></select></div>
@@ -389,7 +389,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
         <div><label for="subscriptionStatus">Initial status</label><select id="subscriptionStatus"><option value="pending">Pending</option><option value="trial">Trial</option></select></div>
         <div><label for="subscriptionStart">Start date</label><input id="subscriptionStart" type="date"></div>
         <div><label for="subscriptionEnd">End date</label><input id="subscriptionEnd" type="date"></div>
-        <div><label for="subscriptionDomain">School-owned custom domain (optional)</label><input id="subscriptionDomain" maxlength="253" placeholder="www.school.ac.ke"></div>
+        <div><label for="subscriptionDomain">Institution-owned custom domain (optional)</label><input id="subscriptionDomain" maxlength="253" placeholder="www.school.ac.ke"></div>
       </div>
       <label><input id="subscriptionCustomDomainAddon" type="checkbox"> Custom-domain service add-on selected (record only)</label>
       <label><input id="subscriptionHostingAddon" type="checkbox"> Additional hosting add-on selected (record only)</label>
@@ -402,14 +402,14 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
     <div class="table-wrap"><table><thead><tr><th>Plan</th><th>Code</th><th>Billing</th><th>Price (KES)</th><th>CRIPRI Subdomain</th><th>Status</th><th>Actions</th></tr></thead><tbody id="planTableBody"><tr><td colspan="6" class="empty">Loading plans...</td></tr></tbody></table></div>
   </div>
   <div class="panel">
-    <h3>School subscription records</h3>
+    <h3>Institution subscription records</h3>
     <div class="table-wrap"><table><thead><tr><th>School</th><th>Plan</th><th>Status</th><th>Start</th><th>End</th><th>Custom Domain</th><th>Add-ons</th><th>Activation</th></tr></thead><tbody id="subscriptionTableBody"><tr><td colspan="8" class="empty">Loading subscriptions...</td></tr></tbody></table></div>
   </div>
 </section>
 
 <section id="payments" class="section">
   <div class="topline">
-    <div><h1>Payments Register</h1><div class="muted">Record and reconcile school payments. This does not initiate M-Pesa or bank transactions.</div></div>
+    <div><h1>Payments Register</h1><div class="muted">Record and reconcile institution payments. This does not initiate M-Pesa or bank transactions.</div></div>
     <button class="primary" id="refreshPayments">↻ Refresh Payments</button>
   </div>
   <div class="cards">
@@ -488,7 +488,7 @@ footer{text-align:center;color:#8290a2;padding:25px;font-size:12px}
 </main>
 </div>
 
-<footer>CRIPRI TECHNOLOGIES © 2026 | Universal School Platform</footer>
+<footer>CRIPRI TECHNOLOGIES © 2026 | Universal Institution Platform</footer>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm';
@@ -603,7 +603,7 @@ async function copySchoolWebsiteLink(url, button) {
     await navigator.clipboard.writeText(url);
     const original = button.textContent;
     button.textContent = 'Copied!';
-    setMessage('schoolsMessage', 'Public school website link copied to clipboard.', 'success');
+    setMessage('schoolsMessage', 'Public institution website link copied to clipboard.', 'success');
     window.setTimeout(() => { button.textContent = original; }, 1800);
   } catch (error) {
     window.prompt('Copy this public school website link:', url);
@@ -662,11 +662,11 @@ async function loadSchools() {
 
   if (error) {
     body.innerHTML =
-      '<tr><td colspan="7" class="empty">Unable to load school records.</td></tr>';
+      '<tr><td colspan="7" class="empty">Unable to load institution records.</td></tr>';
 
     setMessage(
       'schoolsMessage',
-      'Could not load schools: ' + error.message,
+      'Could not load institutions: ' + error.message,
       'error'
     );
 
@@ -679,7 +679,7 @@ async function loadSchools() {
 
   setMessage(
     'schoolsMessage',
-    currentSchools.length + ' school record(s) loaded from the schools table.',
+    currentSchools.length + ' institution record(s) loaded from the platform registry.',
     'success'
   );
 }
@@ -715,8 +715,8 @@ function renderSchools() {
     td.className = 'empty';
 
     td.textContent = currentSchools.length
-      ? 'No schools match your search.'
-      : 'No school records found.';
+      ? 'No institutions match your search.'
+      : 'No institution records found.';
 
     tr.appendChild(td);
     body.appendChild(tr);
@@ -1350,7 +1350,7 @@ async function loadOverview() {
   if (!schools.length) {
 
     schoolBody.innerHTML =
-      '<tr><td colspan="5" class="empty">No school records found.</td></tr>';
+      '<tr><td colspan="5" class="empty">No institution records found.</td></tr>';
 
   } else {
 
