@@ -528,7 +528,7 @@ footer {
 
 <section id="events" class="section">
   <h1>Institution Events</h1>
-  <p class="muted">Publish upcoming school activities and events.</p>
+  <p class="muted">Publish upcoming institution activities and events.</p>
   <button class="primary" data-create="event">+ New Event</button>
   <div class="panel" id="eventsList"></div>
 </section>
@@ -763,6 +763,7 @@ function applyInstitutionLanguage() {
   if (!currentSchool) return;
   const { singular, plural } = institutionWords();
   const lower = singular.toLowerCase();
+  categoryNames.event = singular + ' Event';
   document.title = currentSchool.name + ' | ' + singular + ' Website Manager';
 
   const setText = (selector, value) => {
@@ -772,7 +773,7 @@ function applyInstitutionLanguage() {
 
   setText('header .brand span', singular + ' Website Manager');
   setText('#loginSection h1', singular + ' Manager Login');
-  setText('#loginSection form > p.muted', 'Sign in using your registered ' + lower + ' administrator account.');
+  setText('#loginSection .panel > p.muted', 'Sign in using your registered ' + lower + ' administrator account.');
   setText('#invitationSetupPanel > p.muted', 'Your invitation has been verified. Create a password to activate your ' + lower + ' manager account.');
   setText('.sidebar h4', plural.toUpperCase() + ' WEBSITE');
   setText('.sidebar [data-page="profile"]', singular + ' Profile');
@@ -969,7 +970,7 @@ $('inviteSetupForm').addEventListener('submit', async event => {
     if (error) throw error;
     currentUser = data.user;
     window.history.replaceState({}, document.title, window.location.pathname);
-    message('inviteSetupMessage','Password created. Opening your school workspace...');
+    message('inviteSetupMessage','Password created. Opening your institution workspace...');
     await initialiseWorkspace();
   } catch(error) {
     console.error('Invitation account setup failed:',error);
@@ -1005,7 +1006,7 @@ async function initialiseWorkspace() {
   if(!memberships || memberships.length === 0) {
     await supabase.auth.signOut();
     throw new Error(
-      'No school manager membership is assigned to this account. Contact CRIPRI.'
+      'No institution manager membership is assigned to this account. Contact CRIPRI.'
     );
   }
 
@@ -1058,7 +1059,7 @@ async function initialiseWorkspace() {
 
     await supabase.auth.signOut();
 
-    throw new Error('This school account is not currently active.');
+    throw new Error('This institution account is not currently active.');
 
   }
 
@@ -1071,7 +1072,7 @@ async function initialiseWorkspace() {
       .forEach(control => control.disabled = true);
 
     $('profileMessage').textContent =
-      'View-only: contact your School Admin to change profile details.';
+      'View-only: contact your Institution Admin to change profile details.';
   }
 
   $('loginSection').classList.add('hidden');
@@ -1161,7 +1162,7 @@ $('profileForm').addEventListener('submit',async event => {
   event.preventDefault();
 
   if(!['institution_admin','school_admin'].includes(currentRole)) {
-    message('profileMessage','Only the School Admin can update the school profile.');
+    message('profileMessage','Only the Institution Admin can update the institution profile.');
     return;
   }
 
@@ -1170,7 +1171,7 @@ $('profileForm').addEventListener('submit',async event => {
   button.disabled = true;
   button.textContent = 'Saving profile...';
 
-  message('profileMessage','Saving school profile...');
+  message('profileMessage','Saving institution profile...');
 
   try {
 
@@ -1209,7 +1210,7 @@ $('profileForm').addEventListener('submit',async event => {
     if(error) throw error;
 
     if(!data) {
-      throw new Error('No profile was returned. Check School Admin permissions.');
+      throw new Error('No profile was returned. Check Institution Admin permissions.');
     }
 
     currentSchool = data;
@@ -1218,7 +1219,7 @@ $('profileForm').addEventListener('submit',async event => {
 
     populateSchoolProfile();
 
-    message('profileMessage','School profile saved successfully.');
+    message('profileMessage','Institution profile saved successfully.');
 
   } catch(error) {
 
@@ -1227,7 +1228,7 @@ $('profileForm').addEventListener('submit',async event => {
   } finally {
 
     button.disabled = false;
-    button.textContent = 'Save School Profile';
+    button.textContent = 'Save ' + institutionWords().singular + ' Profile';
 
   }
 
@@ -1239,7 +1240,7 @@ $('profileForm').addEventListener('submit',async event => {
 
 async function loadContent() {
 
-  message('contentMessage','Loading school content...');
+  message('contentMessage','Loading institution content...');
 
   const {data,error} = await supabase
     .from('school_content_items')
@@ -1267,7 +1268,7 @@ async function loadContent() {
 
   message(
     'contentMessage',
-    contentRecords.length + ' school content record(s) loaded.'
+    contentRecords.length + ' institution content record(s) loaded.'
   );
 
 }
@@ -1604,7 +1605,7 @@ function editContent(record) {
   currentPrivateMediaPath = record.private_media_path || null;
 
   $('existingMedia').textContent = currentPrivateMediaPath
-    ? 'Private draft media attached (visible only to authorized school members).'
+    ? 'Private draft media attached (visible only to authorized institution members).'
     : currentMediaPath
       ? 'Existing public media: ' + currentMediaPath
       : 'No media attached.';
@@ -1821,7 +1822,7 @@ $('contentForm').addEventListener('submit',async event => {
         { body:{content_id:savedId,school_id:currentSchool.id} }
       );
       if(promotionError || !promotion?.success) {
-        throw new Error('Content was saved as published, but its attachment is still private. Ask a School Admin to retry media publication. ' + (promotionError?.message || promotion?.error || ''));
+        throw new Error('Content was saved as published, but its attachment is still private. Ask an Institution Admin to retry media publication. ' + (promotionError?.message || promotion?.error || ''));
       }
     }
 
@@ -1887,11 +1888,11 @@ async function archiveContent(id) {
 
 async function deleteContent(record) {
   if(!['institution_admin','school_admin'].includes(currentRole)) {
-    alert('Only the School Admin can move content to the Recovery Bin.');
+    alert('Only the Institution Admin can move content to the Recovery Bin.');
     return;
   }
   if(!record || !record.id || !currentSchool) {
-    alert('Unable to identify this school content record.');
+    alert('Unable to identify this institution content record.');
     return;
   }
   const label = record.title || 'this content';
@@ -1957,7 +1958,7 @@ function renderRecoveryBin() {
 
 async function restoreContent(record) {
   if(!['institution_admin','school_admin'].includes(currentRole) || !record || !record.id || !currentSchool) {
-    alert('School administrator access is required.');
+    alert('Institution administrator access is required.');
     return;
   }
   if(!confirm('Restore "' + (record.title || 'this content') + '" as a draft?')) return;
